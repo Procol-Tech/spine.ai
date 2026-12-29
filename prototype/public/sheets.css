@@ -162,4 +162,21 @@
 .sht-found { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; } .sht-found label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; } .sht-found .sht-id { min-width: 9em; }
 .sht-foundbody { margin: 2px 0 6px 28px; font-size: .88rem; } .sht-foundbody > summary { cursor: pointer; color: var(--ink-soft, var(--text-muted)); } .sht-foundbody p { margin: 4px 0; }
 /* 17 Dec: buyer + vendor side by side use the whole panel ("too short") — the finished-cases list goes below */
-.sht-runbody:has(#sht-frame-side) { grid-template-columns: minmax(0, 1fr); }
+/* buyer + vendor screens side by side: the whole width (23 Dec 2026, "againn small browsers": the single-case run card
+   names its vendor picture .sht-frame-side, not #sht-frame-side, so this rule missed it), and a live run never shares
+   the row with the near-empty right column */
+.sht-runbody:has(#sht-frame-side), .sht-runbody:has(.sht-frame-side), .sht-runbody.live { grid-template-columns: minmax(0, 1fr); }
+
+/* 23 Dec 2026: the Pass / Fail tag against the expected result, point by point (singleCase.js checksHtml) */
+.sht-checks { border: 1px solid var(--line, var(--border)); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+.sht-checks-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.sht-checks .sht-tag { font-size: 1rem; padding: 3px 12px; }
+.sht-checks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sht-checks li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.sht-checks li .pill { white-space: nowrap; }
+.sht-checks li small { display: block; color: var(--ink-soft, var(--text-muted)); }
+/* 23 Dec ("glitching so muchh", whole-sheet run): the Take control bar spans the picture box, buyer and vendor sit side
+   by side under it, and with both pictures the box takes the panel's full width (the module list goes below) */
+.sht-campshot > .ac-bar, .sht-campshot > .sht-noimg { grid-column: 1 / -1; }
+.sht-campbody:has(#sht-camp-side) { grid-template-columns: minmax(0, 1fr); }
+.sht-campshot:has(#sht-camp-side) { place-items: start stretch; }

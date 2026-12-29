@@ -348,7 +348,7 @@
     const text = (q("#sht-text")?.value || "").trim();
     if (!text || S.single?.live || S.run?.live) return;
     const headed = !!q("#sht-single-headed")?.checked;
-    const repaint = () => { const el = q("#sht-single"); if (el) { el.innerHTML = singleHtml(); q(".sht-actions")?.classList.add("wide"); wire(); } };
+    const repaint = () => { const el = q("#sht-single"); if (el) { window.spineSingle.paintKeep(el, singleHtml()); q(".sht-actions")?.classList.add("wide"); wire(); } };
     S.singleRun?.stop?.();
     S.singleRun = window.spineSingle.start({ text, client: clientId(), headed, dry, onState: (g) => { S.single = g; repaint(); if (!g.live) load(); } });
   }
@@ -428,7 +428,20 @@
     if (typing && (typing.value || document.activeElement === typing)) return;
     const el = q("#sht-camp");
     if (el) {
+      // 23 Dec ("glitching so muchh"): this rebuild threw the live pictures away every 8 s (the vendor's came back a
+      // second later, the buyer's reloaded), and the page below jumped 74 px each time: keep the same picture nodes
+      const frame = q("#sht-camp-frame"), side = q("#sht-camp-side"), box = frame?.parentNode;
+      const boxStyle = box?.getAttribute("style"), noimg = box?.classList.contains("noimg"), bar = box?.querySelector(":scope > .ac-bar");
       el.innerHTML = campHtml([...new Set(S.cases.map((c) => c.module))]);
+      const neu = q("#sht-camp-frame");
+      if (frame && neu && String(frame.getAttribute("src") || "").startsWith("data:")) {
+        const nb = neu.parentNode;
+        neu.replaceWith(frame);
+        if (side) frame.after(side);
+        if (bar) nb.prepend(bar);
+        if (boxStyle) nb.setAttribute("style", boxStyle);
+        nb.classList.toggle("noimg", !!noimg);
+      }
       q("#sht-camp-stop")?.addEventListener("click", async () => { await fetch("/api/sheets/campaign/stop", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); load(); });
     }
   }, 8000);

@@ -299,6 +299,55 @@ COMPANY_ID=10     "Dalal Sudhir Kumar & Company"
 > web-console session (someone logged in lately). Companies without one are
 > reported clearly rather than failing silently.
 
+## Recorded API flows — the API twin of a browser sheet run
+
+Every sheet case spine runs in the browser records the API calls it makes (the page's own calls, and the agent's
+API tools). Those recordings become **API tests of the same cases**: no browser, seconds instead of minutes, CI-ready.
+
+```
+browser run ──▶ prototype/data/api-captures/<sheet>/<case>.capture.json   (tokens never kept)
+        Build ──▶ flows/<sheet>/<case>.flow.json                          (one file per case: the source)
+          Run ──▶ Playwright  (tests/recorded, playwright.recorded.config.ts)  → HTML + JUnit + result JSON
+      Postman ──▶ collection + environment (same requests, same checks)    → Postman / newman
+```
+
+**Why Playwright is the runner and Postman the export.** The flows chain ids, wait for Procol's automations, check
+the database and sign in from a live session. That is code, so it belongs in Playwright, which is typed, reviewed in
+git, has JUnit and HTML reports and traces, and is the same runner as the UI tests. Postman is good for a person
+opening one case, and newman can run it, so the same flows are exported there. Both come from one file, so they never
+disagree.
+
+**What each step checks** (all in the flow file, editable):
+
+| Check | Fails when |
+|---|---|
+| status | the answer's HTTP status is not the recorded one (a wrong status stops the case) |
+| response contract | a field the screen reads is missing, or its type changed (schema learned from the recorded answer) |
+| saved as sent | a write's answer does not hold the value that was sent (title, quantity, status …) |
+| read back | a later read of the same record does not show what was saved; Procol's automations get up to 20 s (`FLOW_READ_WAIT_MS`) |
+| state | the record's own status/state is not what the browser run saw (from a passing run; flagged for review otherwise) |
+| capture | an id a later step needs is missing |
+| db (optional) | a read-only SQL check added to a step (`db: [{ name, sql, params, expect }]`) does not hold |
+| time | slower than 3× the browser run (a warning unless `FLOW_STRICT_TIME=1`) |
+
+Ids are chained (`{{event_group_uuid}}` from the create's answer), titles get a fresh number per run, and a record the
+case opened by its link becomes a variable you can point at a fresh one (`FLOW_VAR_<name>=…`). A generated flow says
+so (`review: "generated"`) until a person marks it checked; a checked flow is never overwritten by a new recording.
+
+```bash
+npm run flows -- build --sheet <sheet id>        # recordings → flows
+npm run flows -- list --sheet <sheet id>
+npm run test:flows                               # all flows; FLOW_SHEET / FLOW_CASES narrow it
+npm run flows -- postman --sheet <sheet id>      # reports/postman/*.postman_collection.json + environment
+npm run flows -- capture --endpoint http://127.0.0.1:9222 --sheet <id> --case <id>   # record a Chrome you drive
+npm run flows -- import ../procol-ui-tests/recordings/<name>.flow.json             # an old FlowRecorder file
+```
+
+Sign-in: `FLOW_BUYER_ACCESS_TOKEN` / `FLOW_VENDOR_ACCESS_TOKEN` when given, else the company's live session from the
+database (as spine's agent signs in; needs the VPN). Hosts: `FLOW_HOST_API=…`. Flows and captures hold company data:
+they are git-ignored and stay on the machine. The sheet page has the same in a card: **API tests of this sheet**
+(Build · Run · Postman). Offline tests: `src/recorded/recorded.test.ts` (part of CI's unit step).
+
 ## Layout
 
 ```

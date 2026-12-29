@@ -127,3 +127,8 @@ prototype/data/workflows/
 # Argus: briefs and working files quote run words (vendor names, run records) — never in the public repo
 docs/argus/inbox/
 prototype/data/argus/
+
+# Recorded API flows (28 Dec): raw captures of browser runs (full bodies, company data) and the flows built from them.
+# Local only — this repository is public. Tokens are never captured, but bodies hold real records.
+prototype/data/api-captures/
+procol test/flows/

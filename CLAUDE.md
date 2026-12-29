@@ -34,6 +34,20 @@
   set-storage-state tool and reopen the page. Screen steps of that person are never run as the main buyer.
 - **A bulk-upload file:** download the company's format on the screen, then `vendor_bulk_sheet` with that file's name.
 
+## Opening a GMMCO record (company 47053) — go straight to its page (23 Dec)
+- Buyer PO: `https://cpanel.ag-ri.in/flexi_record/UURrWg==/<encoded id>`. NOT `/purchase-order-flexi/<id>`: that
+  sends you back to Home (cost AM_001 two minutes).
+- Buyer IR: `https://cpanel.ag-ri.in/flexi_record/Z3BEWlpr/<encoded id>`.
+- Vendor's copy of the PO: `https://quotes.ag-ri.in/business-partners/cGNOWkRj/WkRraw==/<encoded id of the vendor copy>`
+  (its own record, not the buyer PO's id: look it up by the PO number).
+- The encoded id is the record's fx_responses id, encoded as spine encodes ids (make_po's answer and the Procol links
+  carry it). Wait for the document number to show, not for a fixed time.
+- Work the plan in its order when you can; when a step has to wait on another (the vendor's acknowledgement first),
+  say so in the line, e.g. "[4] (before 1–3: …)".
+- Start a NEW line for each step number: "[2] PO acknowledged." then, on the next line, "[3] Raising the IR…". Never
+  write two step numbers in one line: the tester's plan box ticks a step from the line that starts with its number.
+  Say "[n]" for EVERY plan step you do, even one a replay did for you, and even a quick one.
+
 ## Always
 - Only events this run built (titles start "QA "); the company's existing vendors and users; vendors do NOT have to be QA vendors — any vendor the company already has is fine, and a missing QA vendor is never a reason to stop; never type an OTP, code or
   password; settings: switch, test, restore; approvals only by the record's own item_uuid.

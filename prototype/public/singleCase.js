@@ -27,13 +27,40 @@
       <div class="sht-cols"><div><b>Checks it will make</b><ol class="sht-checks">${u.checks.map((k) => `<li><span class="pill idle">${esc(k.how)}</span> ${esc(k.what)}</li>`).join("")}</ol></div>
       <div>${u.engine === "agent" ? `<b>How it will run</b><p class="sht-hint">The agent does all ${u.plannedSteps?.length || ""} written steps, on both portals where the steps say so. Its own plan appears in the plan box on this page before the browser starts, beside "Correct the steps".</p>` : u.plannedSteps?.length ? `<b>How it will run (${u.plannedSteps.length} steps)</b><ol class="sht-steps">${u.plannedSteps.map((x) => `<li><code>${esc(x)}</code></li>`).join("")}</ol>` : ""}${u.gaps?.length ? `<p class="sht-hint"><b>Not covered by any step:</b> ${esc(u.gaps.join("; "))}</p>` : ""}${u.whyNot ? `<p class="sht-msg bad">${esc(u.whyNot)}</p>` : ""}</div></div></div>`;
   }
+  // 23 Dec ("show loadinggg so that the user knows smmthing is going on"): while a case runs, the box always shows a
+  // spinner, what the run is doing now (its last line, in words), why that part takes a while, and a clock.
+  const NOW = [
+    [/^»?\s*step\s+(\d+)\s*·\s*(.*)$/i, (m) => ({ what: `Step ${m[1]}: ${m[2]}`, why: "Each move waits while the agent reads the screen and decides — about 10–20 s. Saved steps replay without waiting." })],
+    [/signing in|sign in/i, () => ({ what: "Signing in to Procol", why: "One sign-in for the buyer and one for the vendor, kept for the whole run — about 20–40 s." })],
+    [/plan/i, () => ({ what: "Writing its plan", why: "The agent reads the case and this client's common steps, then shows its plan below before the first click — about a minute." })],
+    [/getting a browser ready|reading the case/i, () => ({ what: "Getting the browser ready", why: "Starting the browser the run drives and reading the case — a few seconds." })],
+    [/recorded|replay/i, () => ({ what: "Replaying the saved steps", why: "Recorded clicks run straight through, no thinking between them." })],
+    [/opening\s/i, (m, t) => ({ what: t.replace(/^»\s*/, ""), why: "Procol's UAT pages take a few seconds to load." })],
+  ];
+  function nowBusy(r) {
+    r.t0 = r.t0 || Date.now();
+    const last = [...(r.lines || [])].reverse().find((l) => String(l).trim()) || "";
+    const t = String(last).replace(/^»\s*/, "").trim();
+    let o = { what: t || "Starting the run", why: "The run has started on the server — the first words appear in a few seconds." };
+    for (const [re, fn] of NOW) { const m = t.match(re); if (m) { o = fn(m, t); break; } }
+    if (o.what.length > 160) o.what = o.what.slice(0, 157) + "…";
+    if (window.Busy?.html) return `<div class="sht-nowbusy" style="margin-top:10px">${window.Busy.html({ what: o.what, why: o.why, since: r.t0 })}</div>`;
+    return `<p class="sht-hint" style="margin-top:10px">⏳ ${esc(o.what)}</p>`;
+  }
+  /** the case's Expected Result, point by point, with what the run saw — the reason for the Pass / Fail tag (23 Dec 2026) */
+  function checksHtml(d) {
+    const rows = d?.agent?.checks || [];
+    if (!rows.length) return "";
+    const mark = { met: ["ok", "✓", "Met"], "not met": ["bad", "✗", "Not met"], "not checked": ["idle", "–", "Not checked"] };
+    return `<div class="sht-checks"><div class="sht-checks-head"><span class="pill ${PILL[d.status] || "idle"} sht-tag">${esc(d.status)}</span><b>Against the expected result</b><span class="sht-muted">${rows.filter((x) => x.result === "met").length} of ${rows.length} points met</span></div><ul>${rows.map((x) => { const m = mark[x.result] || mark["not checked"]; return `<li class="${m[0]}"><span class="pill ${m[0]}" title="${m[2]}">${m[1]} ${m[2]}</span><div><b>${esc(x.expected)}</b>${x.saw ? `<small>Saw: ${esc(x.saw)}</small>` : ""}</div></li>`; }).join("")}</ul></div>`;
+  }
   function runCard(r) {
     if (!r) return "";
     const d = r.done;
     return `<div class="sht-uc"><div class="sht-cchead"><b>${d ? "The run" : "Running it now"}</b>${d ? `<span class="pill ${PILL[d.status] || "idle"}">${esc(d.status)}</span>` : `<span class="pill warn">live</span>`}</div>
-      <div class="sht-runbody"><div class="sht-live">${r.frame && r.side ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><figure style="margin:0"><figcaption class="sht-muted" style="margin-bottom:4px">Buyer</figcaption><img class="sht-frame" src="data:image/jpeg;base64,${r.frame}" alt="The buyer's browser" style="width:100%"></figure><figure style="margin:0"><figcaption class="sht-muted" style="margin-bottom:4px">${esc(r.sideLabel || "Vendor portal")}</figcaption><img class="sht-frame-side" src="data:image/jpeg;base64,${r.side}" alt="The vendor portal's browser" style="width:100%"></figure></div>` : r.frame ? `<img class="sht-frame" src="data:image/jpeg;base64,${r.frame}" alt="The browser the run is driving">` : `<p class="sht-hint">The browser picture appears here while a browser case runs; an API case shows its requests below.</p><div data-busy-live></div>`}
+      <div class="sht-runbody${d ? "" : " live"}"><div class="sht-live">${r.frame && r.side ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><figure style="margin:0"><figcaption class="sht-muted" style="margin-bottom:4px">Buyer</figcaption><img class="sht-frame" src="data:image/jpeg;base64,${r.frame}" alt="The buyer's browser" style="width:100%"></figure><figure style="margin:0"><figcaption class="sht-muted" style="margin-bottom:4px">${esc(r.sideLabel || "Vendor portal")}</figcaption><img class="sht-frame-side" src="data:image/jpeg;base64,${r.side}" alt="The vendor portal's browser" style="width:100%"></figure></div>` : r.frame ? `<img class="sht-frame" src="data:image/jpeg;base64,${r.frame}" alt="The browser the run is driving">` : `<p class="sht-hint">The browser picture appears here as soon as the agent opens Procol.</p>`}${d ? "" : nowBusy(r)}
         ${r.lines.length && !d ? `<ul class="sht-lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>
-      <div>${d ? `<p class="why"><b>${esc(d.why)}</b></p>${d.steps?.length ? `<ol class="sht-did">${d.steps.map((s) => `<li class="${esc(s.outcome)}">${esc(s.words)}${s.outcome === "failed" && s.detail ? `<em>${esc(s.detail)}</em>` : ""}</li>`).join("")}</ol>` : ""}${d.bug ? `<div class="sht-bug"><b>Bug row</b> · ${esc(d.bug.severity)}<div>${esc(d.bug.title)}</div><small>${esc(d.bug.whatHappened)}</small>${d.bug.appSaid ? `<small>The app said: “${esc(d.bug.appSaid)}”</small>` : ""}</div>` : ""}` : `<p class="sht-hint">${esc(r.current?.title || "")}</p>`}</div></div></div>`;
+      <div>${d ? `${checksHtml(d)}<p class="why"><b>${esc(d.why)}</b></p>${d.steps?.length ? `<ol class="sht-did">${d.steps.map((s) => `<li class="${esc(s.outcome)}">${esc(s.words)}${s.outcome === "failed" && s.detail ? `<em>${esc(s.detail)}</em>` : ""}</li>`).join("")}</ol>` : ""}${d.bug ? `<div class="sht-bug"><b>Bug row</b> · ${esc(d.bug.severity)}<div>${esc(d.bug.title)}</div><small>${esc(d.bug.whatHappened)}</small>${d.bug.appSaid ? `<small>The app said: “${esc(d.bug.appSaid)}”</small>` : ""}</div>` : ""}` : `<p class="sht-hint">${esc(r.current?.title || "")}</p>`}</div></div></div>`;
   }
   function endCard(e) {
     if (!e || e.dry) return "";
@@ -191,5 +218,20 @@
       ${r.groups.map(group).join("")}
       <div class="sht-filters"><button type="button" class="btn primary" id="sht-found-run" disabled>Run the ticked cases</button><button type="button" class="btn" id="sht-found-all">Tick all shown</button><button type="button" class="btn" id="sht-found-derive">Derive more cases for this</button><span class="sht-hint" id="sht-found-count" style="flex-basis:auto">Tick the cases to run.</span></div></div>`;
   }
-  window.spineSingle = { caseCard, undCard, runCard, endCard, suggCard, render, wire, start, looksLikeCase, looksLikeDerivation, deriveCard, startDerive, wireAsks, searchCases, searchCard };
+  /** Put the panel's new html in place but keep its live pictures (23 Dec 2026, "vendor portal is glitching so much"):
+   *  every line the agent writes rebuilt the panel, so both browser pictures were thrown away and decoded again —
+   *  they blinked and the page jumped. The old <img> nodes stay; only their picture changes. */
+  function paintKeep(el, html) {
+    const keep = {};
+    for (const sel of [".sht-frame", ".sht-frame-side"]) { const n = el.querySelector(sel); if (n) keep[sel] = n; }
+    el.innerHTML = html;
+    for (const [sel, old] of Object.entries(keep)) {
+      const neu = el.querySelector(sel);
+      if (!neu) continue;
+      const src = neu.getAttribute("src");
+      if (src && old.getAttribute("src") !== src) old.src = src;
+      neu.replaceWith(old);
+    }
+  }
+  window.spineSingle = { paintKeep, caseCard, undCard, runCard, endCard, suggCard, render, wire, start, looksLikeCase, looksLikeDerivation, deriveCard, startDerive, wireAsks, searchCases, searchCard };
 })();

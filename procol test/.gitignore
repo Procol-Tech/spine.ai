@@ -19,3 +19,5 @@ public/shots/
 src/public/shots/
 *.log
 .DS_Store
+# Recorded API flows (the API twin of browser sheet runs): built from live company data — local only, never committed.
+flows/

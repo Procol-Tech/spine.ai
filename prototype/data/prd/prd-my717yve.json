@@ -1,0 +1,593 @@
+{
+  "id": "prd-my717yve",
+  "key": "prd-my717yve",
+  "name": "AMNS PRD - PR Amendment",
+  "fileName": "AMNS PRD - PR Amendment.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T08:45:24.170Z",
+  "updatedAt": "2026-12-28T08:45:24.170Z",
+  "chars": 6613,
+  "text": "AMNS PRD - PR Amendment\n28 Dec 2026 · aanya\nA buyer can pause (hold) PR line items inside a live event, take in changed PR data, and\nresume without losing bids or history. Reports are out of scope for Phase 1 and keep their\ncurrent behaviour. Q numbers point to the open questions at the end.\nHold and unhold\nID Requirement\nPRA-01 The buyer can hold one or several line items of an active event, both before\nNFA initiation and while the NFA is in progress.\nPRA-02 Hold is allowed right after publication, with partial bids, and after all bids are in\nbut before evaluation.\nPRA-03 Hold is blocked with a validation message once the NFA is approved (event in\nPO Success or PO Failed), and for completed or cancelled events. The Hold\nbutton is hidden or disabled on completed events.\nPRA-04 Hold is blocked for split-lot line items and for a line item that belongs to\nmultiple event groups (lot split, PO failed, PO generated). Lot withdrawal keeps\nworking independently.\nPRA-05 Holding a held line item, or unholding an active one, shows a validation\nmessage and changes nothing.\nPRA-06 The event stays On Hold until every held line item is unheld, and then resumes\n(Q1, Q2).\nPRA-07 On Hold status shows in the event listing and on the event details page. The\nhold reason is saved.\nPRA-08 If two hold or two unhold requests arrive together, only one succeeds. A\nbrowser refresh during the operation does not process it twice.\nPRA-09 Hold and unhold on an event with 100 line items each complete in under 5\nseconds.\n1 / 5\nEffect of Hold on running processes\nID Process On Hold After Unhold\nPRA-10 NFA In-progress NFA is revoked at\nevery approval stage. A revoked\nNFA cannot be approved, even\nfrom a page opened earlier.\nBuyer starts a new NFA\nmanually from the saved draft\nproposal. The updated budget\nshows in it.\nPRA-11 Counter offer Pending offers are revoked;\naccepted ones keep their\naccepted status in the previous\nversion. New offers cannot be\nsent.\nBuyer starts a new counter\noffer manually. The old one\ncannot be resent and stays in\nthe revoked counter offer logs.\nPRA-12 Best offer Timer stops. Does not auto-resume; the\nevent continues with evaluation\ntime.\nPRA-13 Submission\ntimer\nTimer stops. Resumes according to the\ntimer rule (Q3).\nPRA-14 Evaluation Pauses. Evaluators cannot save.\nCompleted evaluations and\nsubmitted scores are kept.\nPending evaluation resumes\nfrom its saved progress\nwithout restarting. TCS\nevaluation does not auto-\nresume.\nField changes and versioning\nChanged field New event version Vendor action\nScope quantity Yes Submit a new bid in the\nnew version\nShort text Yes Submit a new bid in the\nnew version\nSpecification text Yes Submit a new bid in the\nnew version\nItem text Yes Submit a new bid in the\nnew version\n2 / 5\nChanged field New event version Vendor action\nBudget only No; the updated budget\nshows across the event\nMay revise the bid in\nthe same version\nAny other field, such as delivery\ndate or delivery address\nNo None\nID Requirement\nPRA-15 Several supported fields changed together create one new version containing\nall the changes. Unsupported fields changed alongside them are ignored for\nversioning.\nPRA-16 No version is created when nothing changes, or when identical values are\nsaved.\nPRA-17 Version numbers rise in sequence (V1, V2, V3) over repeated hold, update and\nunhold cycles.\nPRA-18 Previous versions are read-only and unchanged, with their bids and rankings.\nA budget cannot be rolled back from a previous version.\nPRA-19 A quantity change after bids or evaluation creates a new version; earlier\nevaluation is invalidated where applicable.\nPRA-20 If two buyers save different fields at once, only one buyer’s change is applied.\nPRA-21 Quantity change through counter offer is a separate function and is not part of\nPR Amendment.\nVendor experience\nID Requirement\nPRA-22 While the event is on hold, the vendor sees a hold message and cannot submit\nor revise bids through the page, a bookmarked URL, repeated refresh or the\nAPI.\nPRA-23 Vendors never see Hold or Unhold controls.\nPRA-24 After the buyer publishes the new version, the vendor sees the latest version,\nincluding from an old email link or a cached browser. Older versions can be\nviewed but not changed.\n3 / 5\nID Requirement\nPRA-25 A vendor’s V1 draft is removed when V2 is created. Submitting an old V1 bid is\nblocked and the vendor is asked to review the latest version.\nPRA-26 Bid history shows every bid version.\nPRA-27 Vendors receive exactly one notification per hold and one per unhold.\nPRA-28 A bid submitted at the same moment as a hold is either fully accepted or fully\nrejected. Autosave during a hold does not corrupt a draft.\nPermissions\nRole Hold and unhold\nBuyer of the event Allowed\nPlanner or approver who is also the buyer Allowed\nPlanner, approver or member who is not the\nbuyer\nBlocked, with an authorization message;\nactions not visible\nPrevious buyer after ownership transfer Blocked, including in an already open session\nNew buyer after ownership transfer Allowed\nAdmin Allowed on any eligible event (Q4)\nVendor Blocked; actions not visible\n• PRA-29: The API enforces the same rules. It rejects hold or unhold from a non-buyer\ntoken, hold on a PO Success event, and unauthorized updates to a held event.\nData, audit and ERP\nID Requirement\nPRA-30 Bids, attachments, comments, invited vendors, participant count and schedule\ndates are unchanged by hold and unhold.\nPRA-31 Each hold and each unhold creates its own audit entry with username, role,\ntimestamp, action and hold reason, visible in the activity log.\n4 / 5\nID Requirement\nPRA-32 Audit history shows old and new values of changed fields, and logs a hold\nseparately from a version creation.\nPRA-33 An ERP update that arrives during a hold is handled without data conflict. After\nunhold, the ERP receives the latest version. The ERP reflects hold status if it\nsupports it.\nPRA-34 Event exports include only the expected version.\nOpen questions\nNo. Question\nQ1 Can the buyer unhold directly? A reviewer note says unhold is allowed only after\nSAP pushes the PR again; most cases assume a direct unhold.\nQ2 What state follows a full unhold? Cases expect Active; QA observed evaluation time\nor draft.\nQ3 Does the submission timer resume with the time that was left, or restart?\nQ4 Can an admin hold any event? One case allows it; another says only the buyer sees\nthe actions.\nQ5 Is an award recommendation kept after unhold, or must the buyer award again?\nReviewers say it depends on which PR fields changed.\nQ6 Does a budget change that crosses an approval threshold start a new approval\nmatrix? Reviewers disagree.\n5 / 5",
+  "module": "Sourcing Events – PR Amendment (AMNS)",
+  "summary": "Buyers can now hold (pause) one or more PR line items inside a live sourcing event, take in changed PR data, and unhold without losing bids or history. Changes to supported fields create a new event version. Running processes (NFA, counter offer, best offer, submission timer, evaluation) are paused or revoked, and the PRD also covers vendor blocking, permissions, audit and ERP behaviour.",
+  "features": [
+    {
+      "title": "Scope (introduction)",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "Scope (introduction)",
+          "text": "Reports are out of scope for Phase 1 and keep their current behaviour.",
+          "kind": "config"
+        }
+      ]
+    },
+    {
+      "title": "Hold and unhold",
+      "rules": [
+        {
+          "id": "R2",
+          "feature": "Hold and unhold",
+          "text": "PRA-01: The buyer can hold one or several line items of an active event, both before NFA initiation and while the NFA is in progress.",
+          "kind": "rule"
+        },
+        {
+          "id": "R3",
+          "feature": "Hold and unhold",
+          "text": "PRA-02: Hold is allowed right after publication.",
+          "kind": "rule"
+        },
+        {
+          "id": "R4",
+          "feature": "Hold and unhold",
+          "text": "PRA-02: Hold is allowed on an event with partial bids.",
+          "kind": "rule"
+        },
+        {
+          "id": "R5",
+          "feature": "Hold and unhold",
+          "text": "PRA-02: Hold is allowed after all bids are in but before evaluation.",
+          "kind": "rule"
+        },
+        {
+          "id": "R6",
+          "feature": "Hold and unhold",
+          "text": "PRA-03: Hold is blocked with a validation message once the NFA is approved (event in PO Success or PO Failed).",
+          "kind": "rule"
+        },
+        {
+          "id": "R7",
+          "feature": "Hold and unhold",
+          "text": "PRA-03: Hold is blocked for completed events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R8",
+          "feature": "Hold and unhold",
+          "text": "PRA-03: Hold is blocked for cancelled events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R9",
+          "feature": "Hold and unhold",
+          "text": "PRA-03: The Hold button is hidden or disabled on completed events.",
+          "kind": "surface"
+        },
+        {
+          "id": "R10",
+          "feature": "Hold and unhold",
+          "text": "PRA-04: Hold is blocked for split-lot line items.",
+          "kind": "rule"
+        },
+        {
+          "id": "R11",
+          "feature": "Hold and unhold",
+          "text": "PRA-04: Hold is blocked for a line item that belongs to multiple event groups (lot split, PO failed, PO generated).",
+          "kind": "rule"
+        },
+        {
+          "id": "R12",
+          "feature": "Hold and unhold",
+          "text": "PRA-04: Lot withdrawal keeps working independently of hold.",
+          "kind": "rule"
+        },
+        {
+          "id": "R13",
+          "feature": "Hold and unhold",
+          "text": "PRA-05: Holding a line item that is already held shows a validation message and changes nothing.",
+          "kind": "message"
+        },
+        {
+          "id": "R14",
+          "feature": "Hold and unhold",
+          "text": "PRA-05: Unholding an active line item shows a validation message and changes nothing.",
+          "kind": "message"
+        },
+        {
+          "id": "R15",
+          "feature": "Hold and unhold",
+          "text": "PRA-06: The event stays On Hold until every held line item is unheld, and then resumes (Q1, Q2).",
+          "kind": "flow"
+        },
+        {
+          "id": "R16",
+          "feature": "Hold and unhold",
+          "text": "PRA-07: On Hold status shows in the event listing and on the event details page.",
+          "kind": "surface"
+        },
+        {
+          "id": "R17",
+          "feature": "Hold and unhold",
+          "text": "PRA-07: The hold reason is saved.",
+          "kind": "field"
+        },
+        {
+          "id": "R18",
+          "feature": "Hold and unhold",
+          "text": "PRA-08: If two hold requests or two unhold requests arrive together, only one succeeds.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R19",
+          "feature": "Hold and unhold",
+          "text": "PRA-08: A browser refresh during a hold or unhold does not process it twice.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R20",
+          "feature": "Hold and unhold",
+          "text": "PRA-09: Hold and unhold on an event with 100 line items each complete in under 5 seconds.",
+          "kind": "timing"
+        }
+      ]
+    },
+    {
+      "title": "Effect of Hold on running processes",
+      "rules": [
+        {
+          "id": "R21",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-10: On hold, an in-progress NFA is revoked at every approval stage.",
+          "kind": "flow"
+        },
+        {
+          "id": "R22",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-10: A revoked NFA cannot be approved, even from a page opened earlier.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R23",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-10: After unhold, the buyer starts a new NFA manually from the saved draft proposal, and the updated budget shows in it.",
+          "kind": "flow"
+        },
+        {
+          "id": "R24",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-11: On hold, pending counter offers are revoked and new counter offers cannot be sent.",
+          "kind": "rule"
+        },
+        {
+          "id": "R25",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-11: On hold, accepted counter offers keep their accepted status in the previous version.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R26",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-11: After unhold, the buyer starts a new counter offer manually; the old one cannot be resent and stays in the revoked counter offer logs.",
+          "kind": "flow"
+        },
+        {
+          "id": "R27",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-12: On hold, the best offer timer stops.",
+          "kind": "timing"
+        },
+        {
+          "id": "R28",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-12: After unhold, the best offer timer does not auto-resume; the event continues with evaluation time.",
+          "kind": "timing"
+        },
+        {
+          "id": "R29",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-13: On hold, the submission timer stops.",
+          "kind": "timing"
+        },
+        {
+          "id": "R30",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-13: After unhold, the submission timer resumes according to the timer rule (Q3).",
+          "kind": "timing"
+        },
+        {
+          "id": "R31",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-14: On hold, evaluation pauses and evaluators cannot save.",
+          "kind": "rule"
+        },
+        {
+          "id": "R32",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-14: On hold, completed evaluations and submitted scores are kept.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R33",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-14: After unhold, a pending evaluation resumes from its saved progress without restarting.",
+          "kind": "flow"
+        },
+        {
+          "id": "R34",
+          "feature": "Effect of Hold on running processes",
+          "text": "PRA-14: After unhold, TCS evaluation does not auto-resume.",
+          "kind": "flow"
+        }
+      ]
+    },
+    {
+      "title": "Field changes and versioning",
+      "rules": [
+        {
+          "id": "R35",
+          "feature": "Field changes and versioning",
+          "text": "A scope quantity change creates a new event version, and the vendor must submit a new bid in the new version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R36",
+          "feature": "Field changes and versioning",
+          "text": "A short text change creates a new event version, and the vendor must submit a new bid in the new version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R37",
+          "feature": "Field changes and versioning",
+          "text": "A specification text change creates a new event version, and the vendor must submit a new bid in the new version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R38",
+          "feature": "Field changes and versioning",
+          "text": "An item text change creates a new event version, and the vendor must submit a new bid in the new version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R39",
+          "feature": "Field changes and versioning",
+          "text": "A budget-only change creates no new version, and the updated budget shows across the event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R40",
+          "feature": "Field changes and versioning",
+          "text": "After a budget-only change, the vendor may revise the bid in the same version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R41",
+          "feature": "Field changes and versioning",
+          "text": "A change to any other field, such as delivery date or delivery address, creates no new version and needs no vendor action.",
+          "kind": "rule"
+        },
+        {
+          "id": "R42",
+          "feature": "Field changes and versioning",
+          "text": "PRA-15: Several supported fields changed together create one new version containing all the changes.",
+          "kind": "rule"
+        },
+        {
+          "id": "R43",
+          "feature": "Field changes and versioning",
+          "text": "PRA-15: Unsupported fields changed alongside supported fields are ignored for versioning.",
+          "kind": "rule"
+        },
+        {
+          "id": "R44",
+          "feature": "Field changes and versioning",
+          "text": "PRA-16: No version is created when nothing changes, or when identical values are saved.",
+          "kind": "rule"
+        },
+        {
+          "id": "R45",
+          "feature": "Field changes and versioning",
+          "text": "PRA-17: Version numbers rise in sequence (V1, V2, V3) over repeated hold, update and unhold cycles.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R46",
+          "feature": "Field changes and versioning",
+          "text": "PRA-18: Previous versions are read-only and unchanged, with their bids and rankings.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R47",
+          "feature": "Field changes and versioning",
+          "text": "PRA-18: A budget cannot be rolled back from a previous version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R48",
+          "feature": "Field changes and versioning",
+          "text": "PRA-19: A quantity change after bids creates a new version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R49",
+          "feature": "Field changes and versioning",
+          "text": "PRA-19: A quantity change after evaluation creates a new version, and earlier evaluation is invalidated where applicable.",
+          "kind": "rule"
+        },
+        {
+          "id": "R50",
+          "feature": "Field changes and versioning",
+          "text": "PRA-20: If two buyers save different fields at once, only one buyer's change is applied.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R51",
+          "feature": "Field changes and versioning",
+          "text": "PRA-21: Quantity change through counter offer is a separate function and is not part of PR Amendment.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Vendor experience",
+      "rules": [
+        {
+          "id": "R52",
+          "feature": "Vendor experience",
+          "text": "PRA-22: While the event is on hold, the vendor sees a hold message and cannot submit or revise bids through the page.",
+          "kind": "message"
+        },
+        {
+          "id": "R53",
+          "feature": "Vendor experience",
+          "text": "PRA-22: While the event is on hold, the vendor cannot submit or revise bids through a bookmarked URL.",
+          "kind": "rule"
+        },
+        {
+          "id": "R54",
+          "feature": "Vendor experience",
+          "text": "PRA-22: While the event is on hold, the vendor cannot submit or revise bids through repeated refresh.",
+          "kind": "rule"
+        },
+        {
+          "id": "R55",
+          "feature": "Vendor experience",
+          "text": "PRA-22: While the event is on hold, the vendor cannot submit or revise bids through the API.",
+          "kind": "rule"
+        },
+        {
+          "id": "R56",
+          "feature": "Vendor experience",
+          "text": "PRA-23 / Permissions: Vendors never see Hold or Unhold controls and are blocked from hold and unhold.",
+          "kind": "role"
+        },
+        {
+          "id": "R57",
+          "feature": "Vendor experience",
+          "text": "PRA-24: After the buyer publishes the new version, the vendor sees the latest version, including from an old email link.",
+          "kind": "rule"
+        },
+        {
+          "id": "R58",
+          "feature": "Vendor experience",
+          "text": "PRA-24: After the buyer publishes the new version, the vendor sees the latest version, including from a cached browser.",
+          "kind": "rule"
+        },
+        {
+          "id": "R59",
+          "feature": "Vendor experience",
+          "text": "PRA-24: Older versions can be viewed by the vendor but not changed.",
+          "kind": "rule"
+        },
+        {
+          "id": "R60",
+          "feature": "Vendor experience",
+          "text": "PRA-25: A vendor's V1 draft is removed when V2 is created.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R61",
+          "feature": "Vendor experience",
+          "text": "PRA-25: Submitting an old V1 bid is blocked and the vendor is asked to review the latest version.",
+          "kind": "message"
+        },
+        {
+          "id": "R62",
+          "feature": "Vendor experience",
+          "text": "PRA-26: Bid history shows every bid version.",
+          "kind": "surface"
+        },
+        {
+          "id": "R63",
+          "feature": "Vendor experience",
+          "text": "PRA-27: Vendors receive exactly one notification per hold and exactly one per unhold.",
+          "kind": "rule"
+        },
+        {
+          "id": "R64",
+          "feature": "Vendor experience",
+          "text": "PRA-28: A bid submitted at the same moment as a hold is either fully accepted or fully rejected.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R65",
+          "feature": "Vendor experience",
+          "text": "PRA-28: Autosave during a hold does not corrupt a draft.",
+          "kind": "integrity"
+        }
+      ]
+    },
+    {
+      "title": "Permissions",
+      "rules": [
+        {
+          "id": "R66",
+          "feature": "Permissions",
+          "text": "The buyer of the event, and a planner or approver who is also the buyer, are allowed to hold and unhold.",
+          "kind": "role"
+        },
+        {
+          "id": "R67",
+          "feature": "Permissions",
+          "text": "A planner, approver or member who is not the buyer is blocked from hold and unhold with an authorization message, and the actions are not visible to them.",
+          "kind": "role"
+        },
+        {
+          "id": "R68",
+          "feature": "Permissions",
+          "text": "After ownership transfer, the previous buyer is blocked from hold and unhold, including in an already open session.",
+          "kind": "role"
+        },
+        {
+          "id": "R69",
+          "feature": "Permissions",
+          "text": "After ownership transfer, the new buyer is allowed to hold and unhold.",
+          "kind": "role"
+        },
+        {
+          "id": "R70",
+          "feature": "Permissions",
+          "text": "Admin is allowed to hold and unhold on any eligible event (Q4).",
+          "kind": "role"
+        },
+        {
+          "id": "R71",
+          "feature": "Permissions",
+          "text": "PRA-29: The API rejects hold or unhold from a non-buyer token.",
+          "kind": "role"
+        },
+        {
+          "id": "R72",
+          "feature": "Permissions",
+          "text": "PRA-29: The API rejects hold on a PO Success event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R73",
+          "feature": "Permissions",
+          "text": "PRA-29: The API rejects unauthorized updates to a held event.",
+          "kind": "role"
+        }
+      ]
+    },
+    {
+      "title": "Data, audit and ERP",
+      "rules": [
+        {
+          "id": "R74",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-30: Bids, attachments, comments, invited vendors, participant count and schedule dates are unchanged by hold and unhold.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R75",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-31: Each hold and each unhold creates its own audit entry with username, role, timestamp, action and hold reason, visible in the activity log.",
+          "kind": "surface"
+        },
+        {
+          "id": "R76",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-32: Audit history shows old and new values of changed fields.",
+          "kind": "surface"
+        },
+        {
+          "id": "R77",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-32: Audit history logs a hold separately from a version creation.",
+          "kind": "surface"
+        },
+        {
+          "id": "R78",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-33: An ERP update that arrives during a hold is handled without data conflict.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R79",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-33: After unhold, the ERP receives the latest version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R80",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-33: The ERP reflects hold status if it supports it.",
+          "kind": "rule"
+        },
+        {
+          "id": "R81",
+          "feature": "Data, audit and ERP",
+          "text": "PRA-34: Event exports include only the expected version.",
+          "kind": "surface"
+        }
+      ]
+    }
+  ],
+  "known": [
+    "Reports are out of scope for Phase 1 and keep their current behaviour (scope limitation; the document gives no reason).",
+    "After unhold, the best offer timer does not auto-resume and the event continues with evaluation time (intended; the document gives no reason).",
+    "After unhold, TCS evaluation does not auto-resume (intended; the document gives no reason).",
+    "After unhold, a revoked NFA or counter offer is not restored: the buyer must start a new NFA or counter offer manually (intended; the document gives no reason).",
+    "Q2 records that QA observed evaluation time or draft after a full unhold, while the cases expect Active (observed behaviour that does not match the cases)."
+  ],
+  "openQuestions": [
+    "Q1 (PRA-06): Can the buyer unhold directly, or only after SAP pushes the PR again as a reviewer note says?",
+    "Q3 (PRA-13): Does the submission timer resume with the time that was left, or restart? The 'timer rule' is not defined.",
+    "Q4 (Permissions): Can an admin hold any event? One case allows it, but another says only the buyer sees the actions.",
+    "Q6: Does a budget change that crosses an approval threshold start a new approval matrix? Reviewers disagree.",
+    "PRA-03, PRA-05, PRA-22, PRA-25, Permissions: none of the validation, authorization, hold or 'review the latest version' message texts are quoted, so the exact wording cannot be verified.",
+    "PRA-07: Is the hold reason mandatory? Does it have a length limit or allowed values?",
+    "PRA-01 / PRA-06: If only some line items are held, does the whole event go On Hold and block bidding on line items that are not held?",
+    "Field changes and versioning: How does changed PR data arrive during a hold (buyer edits on screen, or an SAP/ERP push)? Who publishes the new version, and when?",
+    "PRA-20: Permissions allow only the event's buyer to act, so how can two buyers save different fields at once? And which buyer's change wins?",
+    "PRA-19: Which situations count as 'where applicable' for invalidating earlier evaluation?",
+    "PRA-25 / PRA-24: The V1 draft is removed when V2 is 'created', but the vendor sees V2 only after it is 'published'. What does the vendor see in between?",
+    "PRA-34: What is the 'expected version' in event exports (latest only, or the version selected)?",
+    "PRA-33: Which ERPs support hold status, and what should a tester check when the ERP does not?",
+    "PRA-11: Do counter offers accepted in the previous version carry over to the new version, or do they stay only in the previous version?",
+    "PRA-28: Does the vendor bid page autosave drafts, and at what interval? Is autosave refused or queued while the event is on hold? The autosave-during-hold case cannot be timed without this.",
+    "PRA-14: How is a TCS evaluation restarted after unhold, and by whom? The case can check that it does not auto-resume, but not what a correct manual restart looks like.",
+    "TC-02.02 (Completed event: Hold button hidden or disabled, no hold): what is the exact validation message? shown only if the Hold button can be clicked on a completed event",
+    "TC-03.02 (Lot withdrawal still works on an event with hold activity): what is the exact withdrawal confirmation text? shown after the withdrawal is confirmed",
+    "TC-03.04 (Unholding an active line item is refused, nothing changes): what is the exact validation message? shown when Unhold is confirmed on an Active line item",
+    "TC-07.02 (Approver cannot approve a revoked NFA from an earlier-opened page): what is the exact refusal message? it shows on the NFA approval page when Approve is clicked",
+    "TC-08.04 (After unhold the old offer cannot be resent; a new…): what is the exact refusal message for a resend? shown in the revoked counter offer logs",
+    "TC-14.02 (Non-buyer planner, approver or member cannot see or use hold): what is the exact authorization message? it would appear on Event Details when a non-buyer tries to hold or unhold",
+    "TC-18.01 (End-to-end: hold live event, change PR, rebid on V2, new…): what is the exact hold and notification texts are? they show on Event Details and in VA's and VB's notifications",
+    "TC-19.01 (Two users save different fields at once: only one applied): what is the exact conflict message? shown in the browser whose save lost",
+    "TC-22.02 ([needs dev harness] ERP shows PR hold status if it…): what is the exact ERP status name? shown on the ERP PR record"
+  ],
+  "readQuestions": [
+    "Q1 (PRA-06): Can the buyer unhold directly, or only after SAP pushes the PR again as a reviewer note says?",
+    "Q2 (PRA-06): What state follows a full unhold: Active, as the cases expect, or evaluation time or draft, as QA observed?",
+    "Q3 (PRA-13): Does the submission timer resume with the time that was left, or restart? The 'timer rule' is not defined.",
+    "Q4 (Permissions): Can an admin hold any event? One case allows it, but another says only the buyer sees the actions.",
+    "Q6: Does a budget change that crosses an approval threshold start a new approval matrix? Reviewers disagree.",
+    "PRA-03, PRA-05, PRA-22, PRA-25, Permissions: none of the validation, authorization, hold or 'review the latest version' message texts are quoted, so the exact wording cannot be verified.",
+    "PRA-07: Is the hold reason mandatory? Does it have a length limit or allowed values?",
+    "PRA-01 / PRA-06: If only some line items are held, does the whole event go On Hold and block bidding on line items that are not held?",
+    "Field changes and versioning: How does changed PR data arrive during a hold (buyer edits on screen, or an SAP/ERP push)? Who publishes the new version, and when?",
+    "PRA-20: Permissions allow only the event's buyer to act, so how can two buyers save different fields at once? And which buyer's change wins?",
+    "PRA-19: Which situations count as 'where applicable' for invalidating earlier evaluation?",
+    "PRA-25 / PRA-24: The V1 draft is removed when V2 is 'created', but the vendor sees V2 only after it is 'published'. What does the vendor see in between?",
+    "PRA-34: What is the 'expected version' in event exports (latest only, or the version selected)?",
+    "PRA-33: Which ERPs support hold status, and what should a tester check when the ERP does not?",
+    "PRA-11: Do counter offers accepted in the previous version carry over to the new version, or do they stay only in the previous version?"
+  ],
+  "testData": [
+    "Performance event (PRA-09): an event with 100 line items, used to time hold and unhold (each under 5 seconds). The document gives no event id or record number."
+  ],
+  "prdCases": [],
+  "note": "6 cases added for PRD cases or rules the first pass missed. Self-review changed 44 cases. 9 cases still outside the compact format: TC-01.03 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-04.02 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-05.01 (expected result longer than ~3 lines; 5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-06.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-07.02 (expected result longer than ~3 lines; 6 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-16.01 (expected result longer than ~3 lines) · TC-18.01 (expected result longer than ~3 lines) · TC-19.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-22.01 (expected result longer than ~3 lines; 5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause)."
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "t1a2a1c4f331",
+  "company": 47053,
+  "text": "A PO gets exactly the lines the case says (\"1 line\" = one line). On PO Line Item click + New ONCE. If an extra empty line appears, never fill it to get past a block — report it and stop the PO there. (23 Dec: CT-8 made PO 6600000738 with 2 lines.)",
+  "at": "2026-12-23T07:19:28.000Z"
+ },
+ {
+  "id": "t1a2a1c4f332",
+  "company": 47053,
+  "text": "Submit a PO with the 'Submit PO (Test)' button. Never click Send for Validation. (23 Dec)",
+  "at": "2026-12-23T07:19:28.000Z"
+ },
+ {
+  "id": "t1a2a1c4f333",
+  "company": 47053,
+  "text": "Release a PO with the 'Release PO (Test)' button (Release to Vendor (Test)). Never set the Status field by hand — a PO released that way never reaches the vendor. (22 Dec)",
+  "at": "2026-12-23T07:19:28.000Z"
+ },
+ {
+  "id": "tmy71hy32",
+  "company": 47053,
+  "text": "Known bug #6 (28 Dec, audit log): the PO goes Closed / Fully Shipped about 15–20 s after the vendor RELEASES the last ASN, while that ASN is still Need Acknowledgement, not when the buyer acknowledges it. When a case checks when the PO closes: after the ASN release wait 20 s, open the PO BEFORE acknowledging, and write the trigger as the release, with times. Also known: a QAN never moves to Closed; PO line Open Quantity never changes; a rework QAN starts with the first QAN's Shipment Status (bug #10).",
+  "at": "2026-12-28T08:53:09.710Z"
+ }
+]

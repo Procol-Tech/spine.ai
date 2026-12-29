@@ -1,0 +1,551 @@
+{
+  "id": "prd-my73kss4",
+  "key": "prd-my73kss4",
+  "name": "AMNS PRD - Service PR",
+  "fileName": "AMNS PRD - Service PR.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T09:51:22.036Z",
+  "updatedAt": "2026-12-28T09:51:22.036Z",
+  "chars": 4149,
+  "text": "AMNS PRD - Service PR\n28 Dec 2026 · aanya\nThis release fixes service line order, makes a description mandatory for additional charges,\nprints Scope of Work in the RFQ PDF, and moves Delivery Date to the Technical Stage. Q\nnumbers point to the open questions at the end.\nService line order\nID Requirement\nSVC-01 Service Line No. shows in ascending order by default on the PR page, the\nbuyer RFQ, the vendor RFQ and the evaluation or comparison screen.\nSVC-02 Sorting is numeric, not alphabetical: 1, 3, 5, 10. Numbers with leading zeros,\nsuch as 00010 and 00020, also sort numerically.\nSVC-03 The order holds for any number of lines, up to the system limit, and across all\npages of a long list.\nSVC-04 The order holds after refresh, navigation, sign-in, PR amendment, RFQ\ncreation, draft save, RFQ versioning and vendor response, and in every PR\nstatus.\nSVC-05 The order holds after service lines are added, removed or edited, wherever\nsuch changes are allowed (Q1).\nSVC-06 Buyer and vendor see the same order, for every participating vendor and in all\nsupported browsers.\nSVC-07 If a user sorts by another column, the next page load returns to ascending\nService Line No.\nSVC-08 Each Service Line No. is unique. Identical descriptions or blank optional fields\ndo not affect the order.\nAdditional charges\nID Requirement\nSVC-09 Description becomes mandatory as soon as a positive additional charge is\nentered, including decimal amounts. Saving or submitting without it is blocked\nwith a validation message.\n1 / 3\nID Requirement\nSVC-10 A description of only spaces is rejected.\nSVC-11 When several charges are entered, each needs its own description.\nSVC-12 The rule applies when an existing charge is edited, when its description is\ndeleted, and after a refresh.\nSVC-13 Clearing the charge removes the requirement. Zero counts as no charge (Q2).\nSVC-14 Negative charges are rejected.\nSVC-15 The description respects the configured minimum and maximum length and is\nretained after saving (Q3).\nSVC-16 The rule applies to the buyer, and to the vendor where the field is available.\nSVC-17 The API rejects a charge with a null, empty or whitespace-only description and\naccepts one with a valid description.\nScope of Work in the RFQ PDF\nID Requirement\nSVC-18 The PDF shows the Scope of Work exactly as entered, under a clear Scope of\nWork heading, for both service and material RFQs.\nSVC-19 Buyer and vendor PDFs, for every invited vendor, contain the same Scope of\nWork in both preview and download.\nSVC-20 Multi-line text, bullets, line breaks, numbers and special characters such as &\nand ₹ are preserved.\nSVC-21 Text of 1,000 or more characters is not truncated and is not cut off or\noverlapped at page breaks.\nSVC-22 The PDF uses the Scope of Work of the selected or latest RFQ version.\nGenerating it again gives the same content.\nSVC-23 The section never shows values from Description, Specification or another\nfield.\nSVC-24 If Scope of Work is blank, the section is hidden or shows a blank or NA value\n(Q4).\n2 / 3\nDelivery Date in the Technical Stage\nID Requirement\nSVC-25 Delivery Date shows only in the Technical Stage. It does not show in the RFQ\nStage or the Commercial Stage.\nSVC-26 The buyer or another authorized role can enter and edit Delivery Date until the\nTechnical Stage is completed. Users without permission see it read-only or not\nat all.\nSVC-27 Invalid dates such as 31-02-2026, text and wrong formats are rejected with a\nmessage. Past dates follow the rule in Q5.\nSVC-28 The date uses the standard application format and is retained after refresh,\nnavigation, reopening and submission.\nSVC-29 RFQs created before this change keep their stored Delivery Date.\nSVC-30 The API stores the date against the Technical Stage and does not update RFQ\nor Commercial Stage data.\nOpen questions\nNo. Question\nQ1 Can service lines be added, edited or removed? QA notes say no editing is allowed,\nbut several cases cover these changes.\nQ2 Is a zero additional charge treated as no charge?\nQ3 What are the minimum and maximum description lengths?\nQ4 Is a blank Scope of Work hidden, or shown as blank or NA?\nQ5 Are past delivery dates allowed?\n3 / 3",
+  "module": "Service Purchase Requisition (Service PR) and RFQ: sourcing events, evaluation, and the Technical and Commercial stages",
+  "summary": "This release keeps service lines in ascending numeric order by Service Line No. on the PR page, the buyer RFQ, the vendor RFQ and the evaluation screen, and makes a description mandatory whenever a positive additional charge is entered. It also prints the Scope of Work in the RFQ PDF and moves Delivery Date so it shows only in the Technical Stage.",
+  "features": [
+    {
+      "title": "Service line order",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "Service line order",
+          "text": "SVC-01: Service Line No. shows in ascending order by default on the PR page.",
+          "kind": "surface"
+        },
+        {
+          "id": "R2",
+          "feature": "Service line order",
+          "text": "SVC-01: Service Line No. shows in ascending order by default on the buyer RFQ.",
+          "kind": "surface"
+        },
+        {
+          "id": "R3",
+          "feature": "Service line order",
+          "text": "SVC-01: Service Line No. shows in ascending order by default on the vendor RFQ.",
+          "kind": "surface"
+        },
+        {
+          "id": "R4",
+          "feature": "Service line order",
+          "text": "SVC-01: Service Line No. shows in ascending order by default on the evaluation or comparison screen.",
+          "kind": "surface"
+        },
+        {
+          "id": "R5",
+          "feature": "Service line order",
+          "text": "SVC-02: Sorting is numeric, not alphabetical, so lines 1, 3, 5, 10 show in that order.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R6",
+          "feature": "Service line order",
+          "text": "SVC-02: Numbers with leading zeros, such as 00010 and 00020, also sort numerically.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R7",
+          "feature": "Service line order",
+          "text": "SVC-03: The order holds for any number of lines, up to the system limit.",
+          "kind": "limit"
+        },
+        {
+          "id": "R8",
+          "feature": "Service line order",
+          "text": "SVC-03: The order holds across all pages of a long list.",
+          "kind": "rule"
+        },
+        {
+          "id": "R9",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after refresh.",
+          "kind": "rule"
+        },
+        {
+          "id": "R10",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after navigation.",
+          "kind": "rule"
+        },
+        {
+          "id": "R11",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after sign-in.",
+          "kind": "rule"
+        },
+        {
+          "id": "R12",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after PR amendment.",
+          "kind": "rule"
+        },
+        {
+          "id": "R13",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after RFQ creation.",
+          "kind": "rule"
+        },
+        {
+          "id": "R14",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after draft save.",
+          "kind": "rule"
+        },
+        {
+          "id": "R15",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after RFQ versioning.",
+          "kind": "rule"
+        },
+        {
+          "id": "R16",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds after vendor response.",
+          "kind": "rule"
+        },
+        {
+          "id": "R17",
+          "feature": "Service line order",
+          "text": "SVC-04: The order holds in every PR status.",
+          "kind": "rule"
+        },
+        {
+          "id": "R18",
+          "feature": "Service line order",
+          "text": "SVC-05: The order holds after service lines are added, wherever such changes are allowed (Q1).",
+          "kind": "rule"
+        },
+        {
+          "id": "R19",
+          "feature": "Service line order",
+          "text": "SVC-05: The order holds after service lines are removed, wherever such changes are allowed (Q1).",
+          "kind": "rule"
+        },
+        {
+          "id": "R20",
+          "feature": "Service line order",
+          "text": "SVC-05: The order holds after service lines are edited, wherever such changes are allowed (Q1).",
+          "kind": "rule"
+        },
+        {
+          "id": "R21",
+          "feature": "Service line order",
+          "text": "SVC-06: Buyer and vendor see the same order, for every participating vendor.",
+          "kind": "rule"
+        },
+        {
+          "id": "R22",
+          "feature": "Service line order",
+          "text": "SVC-06: Buyer and vendor see the same order in all supported browsers.",
+          "kind": "rule"
+        },
+        {
+          "id": "R23",
+          "feature": "Service line order",
+          "text": "SVC-07: If a user sorts by another column, the next page load returns to ascending Service Line No.",
+          "kind": "rule"
+        },
+        {
+          "id": "R24",
+          "feature": "Service line order",
+          "text": "SVC-08: Each Service Line No. is unique.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R25",
+          "feature": "Service line order",
+          "text": "SVC-08: Identical descriptions do not affect the order.",
+          "kind": "rule"
+        },
+        {
+          "id": "R26",
+          "feature": "Service line order",
+          "text": "SVC-08: Blank optional fields do not affect the order.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Additional charges",
+      "rules": [
+        {
+          "id": "R27",
+          "feature": "Additional charges",
+          "text": "SVC-09: Description becomes mandatory as soon as a positive additional charge is entered.",
+          "kind": "field"
+        },
+        {
+          "id": "R28",
+          "feature": "Additional charges",
+          "text": "SVC-09: Description is also mandatory when the positive additional charge is a decimal amount.",
+          "kind": "field"
+        },
+        {
+          "id": "R29",
+          "feature": "Additional charges",
+          "text": "SVC-09: Saving a positive additional charge without a description is blocked with a validation message.",
+          "kind": "message"
+        },
+        {
+          "id": "R30",
+          "feature": "Additional charges",
+          "text": "SVC-09: Submitting a positive additional charge without a description is blocked with a validation message.",
+          "kind": "message"
+        },
+        {
+          "id": "R31",
+          "feature": "Additional charges",
+          "text": "SVC-10: A description of only spaces is rejected.",
+          "kind": "field"
+        },
+        {
+          "id": "R32",
+          "feature": "Additional charges",
+          "text": "SVC-11: When several charges are entered, each needs its own description.",
+          "kind": "field"
+        },
+        {
+          "id": "R33",
+          "feature": "Additional charges",
+          "text": "SVC-12: The mandatory-description rule applies when an existing charge is edited.",
+          "kind": "rule"
+        },
+        {
+          "id": "R34",
+          "feature": "Additional charges",
+          "text": "SVC-12: The mandatory-description rule applies when the description of an existing charge is deleted.",
+          "kind": "rule"
+        },
+        {
+          "id": "R35",
+          "feature": "Additional charges",
+          "text": "SVC-12: The mandatory-description rule applies after a refresh.",
+          "kind": "rule"
+        },
+        {
+          "id": "R36",
+          "feature": "Additional charges",
+          "text": "SVC-13: Clearing the charge removes the description requirement.",
+          "kind": "rule"
+        },
+        {
+          "id": "R37",
+          "feature": "Additional charges",
+          "text": "SVC-13: Zero counts as no charge, so a zero charge needs no description (Q2).",
+          "kind": "rule"
+        },
+        {
+          "id": "R38",
+          "feature": "Additional charges",
+          "text": "SVC-14: Negative charges are rejected.",
+          "kind": "limit"
+        },
+        {
+          "id": "R39",
+          "feature": "Additional charges",
+          "text": "SVC-15: The description respects the configured minimum length (Q3).",
+          "kind": "limit"
+        },
+        {
+          "id": "R40",
+          "feature": "Additional charges",
+          "text": "SVC-15: The description respects the configured maximum length (Q3).",
+          "kind": "limit"
+        },
+        {
+          "id": "R41",
+          "feature": "Additional charges",
+          "text": "SVC-15: The description is retained after saving.",
+          "kind": "rule"
+        },
+        {
+          "id": "R42",
+          "feature": "Additional charges",
+          "text": "SVC-16: The mandatory-description rule applies to the buyer.",
+          "kind": "role"
+        },
+        {
+          "id": "R43",
+          "feature": "Additional charges",
+          "text": "SVC-16: The mandatory-description rule applies to the vendor where the field is available.",
+          "kind": "role"
+        },
+        {
+          "id": "R44",
+          "feature": "Additional charges",
+          "text": "SVC-17: The API rejects a charge with a null description.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R45",
+          "feature": "Additional charges",
+          "text": "SVC-17: The API rejects a charge with an empty description.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R46",
+          "feature": "Additional charges",
+          "text": "SVC-17: The API rejects a charge with a whitespace-only description.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R47",
+          "feature": "Additional charges",
+          "text": "SVC-17: The API accepts a charge with a valid description.",
+          "kind": "integrity"
+        }
+      ]
+    },
+    {
+      "title": "Scope of Work in the RFQ PDF",
+      "rules": [
+        {
+          "id": "R48",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-18: The RFQ PDF shows the Scope of Work exactly as entered.",
+          "kind": "surface"
+        },
+        {
+          "id": "R49",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-18: The Scope of Work appears under a clear Scope of Work heading in the PDF.",
+          "kind": "surface"
+        },
+        {
+          "id": "R50",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-18: The Scope of Work section appears in the PDF for both service and material RFQs.",
+          "kind": "surface"
+        },
+        {
+          "id": "R51",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-19: Buyer and vendor PDFs, for every invited vendor, contain the same Scope of Work.",
+          "kind": "surface"
+        },
+        {
+          "id": "R52",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-19: The PDF preview and the PDF download contain the same Scope of Work.",
+          "kind": "surface"
+        },
+        {
+          "id": "R53",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-20: Multi-line text, bullets and line breaks in the Scope of Work are preserved in the PDF.",
+          "kind": "surface"
+        },
+        {
+          "id": "R54",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-20: Numbers and special characters such as & and ₹ in the Scope of Work are preserved in the PDF.",
+          "kind": "surface"
+        },
+        {
+          "id": "R55",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-21: Scope of Work text of 1,000 or more characters is not truncated in the PDF.",
+          "kind": "limit"
+        },
+        {
+          "id": "R56",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-21: Long Scope of Work text is not cut off or overlapped at page breaks.",
+          "kind": "surface"
+        },
+        {
+          "id": "R57",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-22: The PDF uses the Scope of Work of the selected or latest RFQ version.",
+          "kind": "rule"
+        },
+        {
+          "id": "R58",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-22: Generating the PDF again gives the same content.",
+          "kind": "rule"
+        },
+        {
+          "id": "R59",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-23: The Scope of Work section never shows values from Description, Specification or another field.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R60",
+          "feature": "Scope of Work in the RFQ PDF",
+          "text": "SVC-24: If Scope of Work is blank, the section is hidden or shows a blank or NA value (Q4).",
+          "kind": "surface"
+        }
+      ]
+    },
+    {
+      "title": "Delivery Date in the Technical Stage",
+      "rules": [
+        {
+          "id": "R61",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-25: Delivery Date shows only in the Technical Stage.",
+          "kind": "surface"
+        },
+        {
+          "id": "R62",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-25: Delivery Date does not show in the RFQ Stage.",
+          "kind": "surface"
+        },
+        {
+          "id": "R63",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-25: Delivery Date does not show in the Commercial Stage.",
+          "kind": "surface"
+        },
+        {
+          "id": "R64",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-26: The buyer or another authorized role can enter and edit Delivery Date.",
+          "kind": "role"
+        },
+        {
+          "id": "R65",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-26: Delivery Date can be entered and edited only until the Technical Stage is completed.",
+          "kind": "timing"
+        },
+        {
+          "id": "R66",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-26: Users without permission see Delivery Date read-only or not at all.",
+          "kind": "role"
+        },
+        {
+          "id": "R67",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-27: Invalid dates such as 31-02-2026 are rejected with a message.",
+          "kind": "message"
+        },
+        {
+          "id": "R68",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-27: Text entered as a Delivery Date is rejected with a message.",
+          "kind": "message"
+        },
+        {
+          "id": "R69",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-27: Delivery Dates in wrong formats are rejected with a message.",
+          "kind": "message"
+        },
+        {
+          "id": "R70",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-27: Past Delivery Dates follow the rule in Q5.",
+          "kind": "field"
+        },
+        {
+          "id": "R71",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-28: Delivery Date uses the standard application date format.",
+          "kind": "surface"
+        },
+        {
+          "id": "R72",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-28: Delivery Date is retained after refresh.",
+          "kind": "rule"
+        },
+        {
+          "id": "R73",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-28: Delivery Date is retained after navigation.",
+          "kind": "rule"
+        },
+        {
+          "id": "R74",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-28: Delivery Date is retained after reopening.",
+          "kind": "rule"
+        },
+        {
+          "id": "R75",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-28: Delivery Date is retained after submission.",
+          "kind": "rule"
+        },
+        {
+          "id": "R76",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-29: RFQs created before this change keep their stored Delivery Date.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R77",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-30: The API stores Delivery Date against the Technical Stage.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R78",
+          "feature": "Delivery Date in the Technical Stage",
+          "text": "SVC-30: The API does not update RFQ Stage or Commercial Stage data when Delivery Date is saved.",
+          "kind": "integrity"
+        }
+      ]
+    }
+  ],
+  "known": [],
+  "openQuestions": [
+    "Q1 / SVC-05: Can service lines be added, edited or removed? QA notes say no editing is allowed, but SVC-05 and several cases cover these changes.",
+    "Q2 / SVC-13: Is a zero additional charge treated as no charge, so no description is required?",
+    "Q4 / SVC-24: Is a blank Scope of Work hidden in the PDF, or shown as blank or NA?",
+    "Q5 / SVC-27: Are past Delivery Dates allowed?",
+    "SVC-09, SVC-14 and SVC-27: What is the exact text of the validation messages for a missing description, a negative charge and an invalid Delivery Date?",
+    "SVC-03: What is the system limit on the number of service lines?",
+    "SVC-06: Which browsers are supported?",
+    "SVC-08: Is Service Line No. uniqueness enforced by rejecting duplicates, or is it only assumed?",
+    "SVC-12: After a refresh, is an unsaved charge still on screen, and does its description requirement still apply?",
+    "SVC-22: When does the PDF use the selected RFQ version instead of the latest one?",
+    "SVC-26: Which roles other than the buyer count as authorized to edit Delivery Date, and do users without permission see it read-only or not at all?",
+    "SVC-28: What is the standard application date format?",
+    "SVC-29: For RFQs created before this change, does the stored Delivery Date show in the Technical Stage or stay in its original RFQ or Commercial Stage?",
+    "General: The PRD names no feature flag, tenant scoping or rollback for these changes. Are they live for all tenants at once?",
+    "SVC-25 / SVC-30: In what order do the Technical, RFQ and Commercial Stages run? Can the RFQ and Commercial Stages hold data while the Technical Stage is still open, and can the buyer go back to the Technical Stage after moving on? TC-13.01, TC-13.02, TC-15.01 and TC-15.02 depend on this.",
+    "SVC-16: Which RFQ setup makes the Additional charges field available to the vendor? TC-05.03, TC-05.04 and TC-07.02 need such an RFQ.",
+    "SVC-02: Are leading zeros shown as entered (00010) or removed (10)? Can a fixture be agreed that tells a numeric sort from a text sort when zeros are involved (e.g. 0009 and 00010)? With only 00010 and 00020, TC-02.02 cannot tell the two apart.",
+    "SVC-04: Does 'draft save' mean the RFQ draft, the Service PR draft, or both? TC-03.03 covers only the RFQ draft.",
+    "TC-03.04 (Sort by another column, reload, order returns to Service Line…): what is the exact sortable column names? use any header on the service lines table that can be sorted"
+  ],
+  "readQuestions": [
+    "Q1 / SVC-05: Can service lines be added, edited or removed? QA notes say no editing is allowed, but SVC-05 and several cases cover these changes.",
+    "Q2 / SVC-13: Is a zero additional charge treated as no charge, so no description is required?",
+    "Q4 / SVC-24: Is a blank Scope of Work hidden in the PDF, or shown as blank or NA?",
+    "Q5 / SVC-27: Are past Delivery Dates allowed?",
+    "SVC-09, SVC-14 and SVC-27: What is the exact text of the validation messages for a missing description, a negative charge and an invalid Delivery Date?",
+    "SVC-03: What is the system limit on the number of service lines?",
+    "SVC-06: Which browsers are supported?",
+    "SVC-08: Is Service Line No. uniqueness enforced by rejecting duplicates, or is it only assumed?",
+    "SVC-12: After a refresh, is an unsaved charge still on screen, and does its description requirement still apply?",
+    "SVC-22: When does the PDF use the selected RFQ version instead of the latest one?",
+    "SVC-26: Which roles other than the buyer count as authorized to edit Delivery Date, and do users without permission see it read-only or not at all?",
+    "SVC-28: What is the standard application date format?",
+    "SVC-29: For RFQs created before this change, does the stored Delivery Date show in the Technical Stage or stay in its original RFQ or Commercial Stage?",
+    "General: The PRD names no feature flag, tenant scoping or rollback for these changes. Are they live for all tenants at once?"
+  ],
+  "testData": [
+    "Service Line Nos. 1, 3, 5, 10 (SVC-02): must show in numeric order 1, 3, 5, 10",
+    "Service Line Nos. with leading zeros 00010, 00020 (SVC-02): must sort numerically",
+    "Scope of Work containing the special characters & and ₹ (SVC-20): must be preserved in the PDF",
+    "Scope of Work of 1,000 or more characters (SVC-21): must not be truncated, cut off or overlapped at page breaks",
+    "Invalid Delivery Date 31-02-2026 (SVC-27): must be rejected with a message"
+  ],
+  "prdCases": [],
+  "note": "Same checks for every variant: 18 added (get it from dev): \"Vendors' PDFs switch to the new version's Scope of Work\"; RFQ lines: Service Line Nos. 1: \"Vendors' PDFs switch to the new version's Scope of Work\"; 10: \"Vendors' PDFs switch to the new version's Scope of Work\"; PR page: \"Service lines 1, 3, 5, 10 show in numeric order\"; …) — confirm they apply. Self-review changed 19 cases. 5 cases still outside the compact format: TC-01.01 (preconditions longer than one line) · TC-02.04 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-06.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-12.01 (expected result longer than ~3 lines) · TC-15.01 (expected result longer than ~3 lines)."
+}

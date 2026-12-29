@@ -1,0 +1,486 @@
+{
+  "id": "prd-my722ruq",
+  "key": "prd-my722ruq",
+  "name": "AMNS PRD - Auction Team RFQ Tab",
+  "fileName": "AMNS PRD - Auction Team RFQ Tab.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T09:09:21.410Z",
+  "updatedAt": "2026-12-28T09:09:21.410Z",
+  "chars": 2857,
+  "text": "AMNS PRD - Auction Team RFQ Tab\n28 Dec 2026 · aanya\nWhen an RFQ is converted into an auction, the Auction Team can see the original RFQ in a\nread-only tab. Purchase Buyer permissions do not change.\nPermissions\nRFQ tab function Auction Team Purchase Buyer\nView bids, QCS, details and vendor\ninformation\nYes Yes\nDownload RFQ documents Yes Yes\nEdit RFQ No Yes, per existing\npermissions\nCounter offer, reject, award No Yes, per existing\npermissions\nAdd, remove or manage vendors No Yes, per existing\npermissions\nAdd comments No Yes\nModify submitted bids No Per existing permissions\nAvailability and access\nID Requirement\nATM-01 The RFQ tab shows for every converted project the Auction Team user can\naccess, including projects converted before this release.\nATM-02 The tab does not show in single-stage auctions or other projects not\nconverted from an RFQ. Their existing behaviour is unchanged.\nATM-03 The tab stays available and read-only before publishing, after publishing, in\nevaluation, and after completion where the project is still accessible.\nATM-04 Restricted actions are neither visible nor reachable through inline editing, a\nnew browser tab or a changed URL.\n1 / 3\nID Requirement\nATM-05 The backend rejects RFQ update, counter offer, award and reject requests\nmade with Auction Team credentials. RFQ data and status stay unchanged.\nATM-06 Users without project access cannot see its RFQ data. Access ends when\npermission is revoked, and one project’s data never shows in another.\nATM-07 An expired session requires sign-in again. After switching accounts,\npermissions match the current user only.\nData and display\nID Requirement\nATM-08 Changes saved by the Purchase Buyer appear to the Auction Team, read-only,\non reopening or refreshing.\nATM-09 All vendor bids and all QCS items display without missing or duplicate records,\nincluding withdrawn bids, non-submitting vendors, a single vendor and large\nvendor lists.\nATM-10 With no bids or no QCS data, the section shows an empty state. Incomplete\nQCS, blank optional fields, long text and special characters display without\nerrors or broken layout.\nATM-11 All attachments download intact. Files that cannot be previewed, or that\nexceed a size limit, are handled with a clear message and no crash.\nATM-12 Viewing, refreshing or navigating the tab never changes RFQ data, auction\ndetails or vendor participation.\n2 / 3\nPublishing and reliability\nID Requirement\nATM-13 The Auction Team can publish the auction as before. Failed, cancelled or\ninterrupted publishing does not affect the RFQ tab, and repeated publishing\ndoes not create duplicate auctions.\nATM-14 If RFQ data fails to load or is slow, the tab shows an error, retry or loading state\nwithout breaking the project page or exposing edit controls.\nATM-15 The tab behaves the same in all supported browsers, including Chrome and\nSafari.\n3 / 3",
+  "module": "Sourcing – Auctions (RFQ converted to auction): Auction Team RFQ tab",
+  "summary": "When an RFQ is converted into an auction, Auction Team users get a read-only RFQ tab that shows the original RFQ's bids, QCS, details, vendor information and documents, and the backend blocks them from making changes. Purchase Buyer permissions do not change, and the tab must stay read-only, scoped to the user's access, and stable across every project state, edge-case data, failure and browser.",
+  "features": [
+    {
+      "title": "Permissions",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "Permissions",
+          "text": "Purchase Buyer permissions do not change with this release.",
+          "kind": "role"
+        },
+        {
+          "id": "R2",
+          "feature": "Permissions",
+          "text": "The Auction Team can view bids, QCS, details and vendor information in the RFQ tab.",
+          "kind": "role"
+        },
+        {
+          "id": "R3",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can view bids, QCS, details and vendor information.",
+          "kind": "role"
+        },
+        {
+          "id": "R4",
+          "feature": "Permissions",
+          "text": "The Auction Team can download RFQ documents.",
+          "kind": "role"
+        },
+        {
+          "id": "R5",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can download RFQ documents.",
+          "kind": "role"
+        },
+        {
+          "id": "R6",
+          "feature": "Permissions",
+          "text": "The Auction Team cannot edit the RFQ.",
+          "kind": "role"
+        },
+        {
+          "id": "R7",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can edit the RFQ per existing permissions.",
+          "kind": "role"
+        },
+        {
+          "id": "R8",
+          "feature": "Permissions",
+          "text": "The Auction Team cannot counter offer, reject or award.",
+          "kind": "role"
+        },
+        {
+          "id": "R9",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can counter offer, reject and award per existing permissions.",
+          "kind": "role"
+        },
+        {
+          "id": "R10",
+          "feature": "Permissions",
+          "text": "The Auction Team cannot add, remove or manage vendors.",
+          "kind": "role"
+        },
+        {
+          "id": "R11",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can add, remove and manage vendors per existing permissions.",
+          "kind": "role"
+        },
+        {
+          "id": "R12",
+          "feature": "Permissions",
+          "text": "The Auction Team cannot add comments.",
+          "kind": "role"
+        },
+        {
+          "id": "R13",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can add comments.",
+          "kind": "role"
+        },
+        {
+          "id": "R14",
+          "feature": "Permissions",
+          "text": "The Auction Team cannot modify submitted bids.",
+          "kind": "role"
+        },
+        {
+          "id": "R15",
+          "feature": "Permissions",
+          "text": "The Purchase Buyer can modify submitted bids per existing permissions.",
+          "kind": "role"
+        }
+      ]
+    },
+    {
+      "title": "Availability and access",
+      "rules": [
+        {
+          "id": "R16",
+          "feature": "Availability and access",
+          "text": "ATM-01: The RFQ tab shows for every converted project the Auction Team user can access.",
+          "kind": "surface"
+        },
+        {
+          "id": "R17",
+          "feature": "Availability and access",
+          "text": "ATM-01: The RFQ tab also shows for projects converted before this release.",
+          "kind": "config"
+        },
+        {
+          "id": "R18",
+          "feature": "Availability and access",
+          "text": "ATM-02: The RFQ tab does not show in single-stage auctions.",
+          "kind": "surface"
+        },
+        {
+          "id": "R19",
+          "feature": "Availability and access",
+          "text": "ATM-02: The RFQ tab does not show in other projects that were not converted from an RFQ.",
+          "kind": "surface"
+        },
+        {
+          "id": "R20",
+          "feature": "Availability and access",
+          "text": "ATM-02: Existing behaviour of projects not converted from an RFQ is unchanged.",
+          "kind": "rule"
+        },
+        {
+          "id": "R21",
+          "feature": "Availability and access",
+          "text": "ATM-03: The RFQ tab is available and read-only before publishing.",
+          "kind": "flow"
+        },
+        {
+          "id": "R22",
+          "feature": "Availability and access",
+          "text": "ATM-03: The RFQ tab is available and read-only after publishing.",
+          "kind": "flow"
+        },
+        {
+          "id": "R23",
+          "feature": "Availability and access",
+          "text": "ATM-03: The RFQ tab is available and read-only in evaluation.",
+          "kind": "flow"
+        },
+        {
+          "id": "R24",
+          "feature": "Availability and access",
+          "text": "ATM-03: The RFQ tab is available and read-only after completion, where the project is still accessible.",
+          "kind": "flow"
+        },
+        {
+          "id": "R25",
+          "feature": "Availability and access",
+          "text": "ATM-04: Restricted actions are not visible to the Auction Team in the RFQ tab.",
+          "kind": "role"
+        },
+        {
+          "id": "R26",
+          "feature": "Availability and access",
+          "text": "ATM-04: Restricted actions cannot be reached through inline editing.",
+          "kind": "role"
+        },
+        {
+          "id": "R27",
+          "feature": "Availability and access",
+          "text": "ATM-04: Restricted actions cannot be reached by opening the page in a new browser tab.",
+          "kind": "role"
+        },
+        {
+          "id": "R28",
+          "feature": "Availability and access",
+          "text": "ATM-04: Restricted actions cannot be reached through a changed URL.",
+          "kind": "role"
+        },
+        {
+          "id": "R29",
+          "feature": "Availability and access",
+          "text": "ATM-05: The backend rejects RFQ update requests made with Auction Team credentials.",
+          "kind": "role"
+        },
+        {
+          "id": "R30",
+          "feature": "Availability and access",
+          "text": "ATM-05: The backend rejects counter offer requests made with Auction Team credentials.",
+          "kind": "role"
+        },
+        {
+          "id": "R31",
+          "feature": "Availability and access",
+          "text": "ATM-05: The backend rejects award requests made with Auction Team credentials.",
+          "kind": "role"
+        },
+        {
+          "id": "R32",
+          "feature": "Availability and access",
+          "text": "ATM-05: The backend rejects reject requests made with Auction Team credentials.",
+          "kind": "role"
+        },
+        {
+          "id": "R33",
+          "feature": "Availability and access",
+          "text": "ATM-05: After a rejected Auction Team request, the RFQ data and status are unchanged.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R34",
+          "feature": "Availability and access",
+          "text": "ATM-06: Users without access to a project cannot see its RFQ data.",
+          "kind": "role"
+        },
+        {
+          "id": "R35",
+          "feature": "Availability and access",
+          "text": "ATM-06: Access to RFQ data ends when the user's permission is revoked.",
+          "kind": "role"
+        },
+        {
+          "id": "R36",
+          "feature": "Availability and access",
+          "text": "ATM-06: One project's RFQ data never shows in another project.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R37",
+          "feature": "Availability and access",
+          "text": "ATM-07: An expired session requires the user to sign in again.",
+          "kind": "rule"
+        },
+        {
+          "id": "R38",
+          "feature": "Availability and access",
+          "text": "ATM-07: After switching accounts, RFQ tab permissions match only the current user.",
+          "kind": "role"
+        }
+      ]
+    },
+    {
+      "title": "Data and display",
+      "rules": [
+        {
+          "id": "R39",
+          "feature": "Data and display",
+          "text": "ATM-08: Changes saved by the Purchase Buyer appear to the Auction Team, read-only, when the Auction Team user reopens the tab.",
+          "kind": "surface"
+        },
+        {
+          "id": "R40",
+          "feature": "Data and display",
+          "text": "ATM-08: Changes saved by the Purchase Buyer appear to the Auction Team, read-only, when the Auction Team user refreshes the tab.",
+          "kind": "surface"
+        },
+        {
+          "id": "R41",
+          "feature": "Data and display",
+          "text": "ATM-09: All vendor bids display with no missing or duplicate records.",
+          "kind": "surface"
+        },
+        {
+          "id": "R42",
+          "feature": "Data and display",
+          "text": "ATM-09: All QCS items display with no missing or duplicate records.",
+          "kind": "surface"
+        },
+        {
+          "id": "R43",
+          "feature": "Data and display",
+          "text": "ATM-09: Withdrawn bids display in the RFQ tab.",
+          "kind": "surface"
+        },
+        {
+          "id": "R44",
+          "feature": "Data and display",
+          "text": "ATM-09: Vendors who did not submit display in the RFQ tab.",
+          "kind": "surface"
+        },
+        {
+          "id": "R45",
+          "feature": "Data and display",
+          "text": "ATM-09: An RFQ with a single vendor displays correctly.",
+          "kind": "surface"
+        },
+        {
+          "id": "R46",
+          "feature": "Data and display",
+          "text": "ATM-09: Large vendor lists display without missing or duplicate records.",
+          "kind": "surface"
+        },
+        {
+          "id": "R47",
+          "feature": "Data and display",
+          "text": "ATM-10: With no bids, the section shows an empty state.",
+          "kind": "surface"
+        },
+        {
+          "id": "R48",
+          "feature": "Data and display",
+          "text": "ATM-10: With no QCS data, the section shows an empty state.",
+          "kind": "surface"
+        },
+        {
+          "id": "R49",
+          "feature": "Data and display",
+          "text": "ATM-10: Incomplete QCS displays without errors or broken layout.",
+          "kind": "surface"
+        },
+        {
+          "id": "R50",
+          "feature": "Data and display",
+          "text": "ATM-10: Blank optional fields display without errors or broken layout.",
+          "kind": "surface"
+        },
+        {
+          "id": "R51",
+          "feature": "Data and display",
+          "text": "ATM-10: Long text displays without errors or broken layout.",
+          "kind": "field"
+        },
+        {
+          "id": "R52",
+          "feature": "Data and display",
+          "text": "ATM-10: Special characters display without errors or broken layout.",
+          "kind": "field"
+        },
+        {
+          "id": "R53",
+          "feature": "Data and display",
+          "text": "ATM-11: All attachments download intact.",
+          "kind": "rule"
+        },
+        {
+          "id": "R54",
+          "feature": "Data and display",
+          "text": "ATM-11: A file that cannot be previewed is handled with a clear message and no crash.",
+          "kind": "message"
+        },
+        {
+          "id": "R55",
+          "feature": "Data and display",
+          "text": "ATM-11: A file that exceeds a size limit is handled with a clear message and no crash.",
+          "kind": "limit"
+        },
+        {
+          "id": "R56",
+          "feature": "Data and display",
+          "text": "ATM-12: Viewing the tab never changes RFQ data, auction details or vendor participation.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R57",
+          "feature": "Data and display",
+          "text": "ATM-12: Refreshing the tab never changes RFQ data, auction details or vendor participation.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R58",
+          "feature": "Data and display",
+          "text": "ATM-12: Navigating the tab never changes RFQ data, auction details or vendor participation.",
+          "kind": "integrity"
+        }
+      ]
+    },
+    {
+      "title": "Publishing and reliability",
+      "rules": [
+        {
+          "id": "R59",
+          "feature": "Publishing and reliability",
+          "text": "ATM-13: The Auction Team can publish the auction as before.",
+          "kind": "flow"
+        },
+        {
+          "id": "R60",
+          "feature": "Publishing and reliability",
+          "text": "ATM-13: Failed publishing does not affect the RFQ tab.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R61",
+          "feature": "Publishing and reliability",
+          "text": "ATM-13: Cancelled publishing does not affect the RFQ tab.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R62",
+          "feature": "Publishing and reliability",
+          "text": "ATM-13: Interrupted publishing does not affect the RFQ tab.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R63",
+          "feature": "Publishing and reliability",
+          "text": "ATM-13: Repeated publishing does not create duplicate auctions.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R64",
+          "feature": "Publishing and reliability",
+          "text": "ATM-14: If RFQ data fails to load, the tab shows an error or retry state without breaking the project page or exposing edit controls.",
+          "kind": "rule"
+        },
+        {
+          "id": "R65",
+          "feature": "Publishing and reliability",
+          "text": "ATM-14: If RFQ data is slow to load, the tab shows a loading state without breaking the project page or exposing edit controls.",
+          "kind": "timing"
+        },
+        {
+          "id": "R66",
+          "feature": "Publishing and reliability",
+          "text": "ATM-15: The tab behaves the same in Chrome.",
+          "kind": "rule"
+        },
+        {
+          "id": "R67",
+          "feature": "Publishing and reliability",
+          "text": "ATM-15: The tab behaves the same in Safari.",
+          "kind": "rule"
+        },
+        {
+          "id": "R68",
+          "feature": "Publishing and reliability",
+          "text": "ATM-15: The tab behaves the same in all other supported browsers.",
+          "kind": "rule"
+        }
+      ]
+    }
+  ],
+  "known": [],
+  "openQuestions": [
+    "Permissions: Add comments shows the Purchase Buyer as \"Yes\" rather than \"per existing permissions\", which could mean commenting is now given to every Purchase Buyer, contradicting \"Purchase Buyer permissions do not change\"; which is intended?",
+    "Permissions: Modify submitted bids is \"Per existing permissions\" for the Purchase Buyer; can a buyer modify a submitted bid in Procol today, and how should this row be tested if not?",
+    "ATM-05: The backend rejection covers only update, counter offer, award and reject; must the backend also reject Auction Team requests to add, remove or manage vendors, add comments or modify submitted bids?",
+    "Availability and access: How is a user identified as Auction Team, and what does the RFQ tab show for a user who holds both the Auction Team and Purchase Buyer roles?",
+    "ATM-03: Which completed projects count as \"no longer accessible\", and what happens to the RFQ tab for them?",
+    "ATM-06: Must access end immediately when permission is revoked, including on a tab that is already open, or only on the next load or refresh?",
+    "ATM-08 vs intro: The intro says the tab shows the \"original RFQ\", but ATM-08 says Purchase Buyer changes saved later appear; does the tab show live RFQ data or a snapshot taken at conversion?",
+    "ATM-10: What wording and design should the empty state for no bids or no QCS data use?",
+    "ATM-11: What is the attachment size limit, and what exact message appears for files that cannot be previewed or are too large?",
+    "ATM-11 vs Permissions: Does \"all attachments\" include vendor bid attachments as well as the RFQ documents named in the permissions table?",
+    "ATM-13: Which repeated-publishing triggers must be covered (double-click, retry after a timeout, publishing from a stale page)?",
+    "ATM-14: How long counts as \"slow\" before the loading state appears or the request times out, and what does the error/retry message say?",
+    "ATM-15: Apart from Chrome and Safari, which browsers and versions are \"supported\"?",
+    "Rollout: The PRD names no feature flag, tenant scoping or rollback for the RFQ tab; is it released to all tenants at once?",
+    "ATM-02 (Availability and access): the PRD says the existing behaviour of non-converted projects is unchanged but gives no copy of that behaviour, so the full comparison cannot be judged without the pre-release tab and action list for single-stage auctions and non-converted projects.",
+    "ATM-13 R60: does 'failed publishing' mean a publish blocked by validation (for example a blank mandatory field) or a server-side failure after the request is accepted? The failure to force in TC-13.01 depends on this.",
+    "ATM-05: what status, code and message should the backend return when it refuses an Auction Team request? Should it match the existing HTTP 422 code 455 'You are not authorized to perform this action' that other unauthorised buyers get?",
+    "Permissions R12: does the RFQ tab show the RFQ's existing comments to the Auction Team (read-only), or hide the comments section entirely? TC-01.03 and TC-03.01 expect existing comments to be listed.",
+    "TC-10.01 (Auction Team publishes a converted auction once): what is the exact status label is? it shows on the auction's header and listing row",
+    "TC-13.01 (Failed publish leaves the RFQ tab unchanged and read-only): what is the exact publish error text? it shows on the auction setup when Publish is refused"
+  ],
+  "readQuestions": [
+    "Permissions: Add comments shows the Purchase Buyer as \"Yes\" rather than \"per existing permissions\", which could mean commenting is now given to every Purchase Buyer, contradicting \"Purchase Buyer permissions do not change\"; which is intended?",
+    "Permissions: Modify submitted bids is \"Per existing permissions\" for the Purchase Buyer; can a buyer modify a submitted bid in Procol today, and how should this row be tested if not?",
+    "ATM-05: The backend rejection covers only update, counter offer, award and reject; must the backend also reject Auction Team requests to add, remove or manage vendors, add comments or modify submitted bids?",
+    "Availability and access: How is a user identified as Auction Team, and what does the RFQ tab show for a user who holds both the Auction Team and Purchase Buyer roles?",
+    "ATM-03: Which completed projects count as \"no longer accessible\", and what happens to the RFQ tab for them?",
+    "ATM-06: Must access end immediately when permission is revoked, including on a tab that is already open, or only on the next load or refresh?",
+    "ATM-08 vs intro: The intro says the tab shows the \"original RFQ\", but ATM-08 says Purchase Buyer changes saved later appear; does the tab show live RFQ data or a snapshot taken at conversion?",
+    "ATM-10: What wording and design should the empty state for no bids or no QCS data use?",
+    "ATM-11: What is the attachment size limit, and what exact message appears for files that cannot be previewed or are too large?",
+    "ATM-11 vs Permissions: Does \"all attachments\" include vendor bid attachments as well as the RFQ documents named in the permissions table?",
+    "ATM-13: Which repeated-publishing triggers must be covered (double-click, retry after a timeout, publishing from a stale page)?",
+    "ATM-14: How long counts as \"slow\" before the loading state appears or the request times out, and what does the error/retry message say?",
+    "ATM-15: Apart from Chrome and Safari, which browsers and versions are \"supported\"?",
+    "Rollout: The PRD names no feature flag, tenant scoping or rollback for the RFQ tab; is it released to all tenants at once?"
+  ],
+  "testData": [],
+  "prdCases": [],
+  "note": "1 case added for PRD cases or rules the first pass missed. Self-review changed 28 cases. 10 cases still outside the compact format: TC-01.06 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-02.03 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-07.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-08.05 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-09.01 (6 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-10.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-12.02 (expected result longer than ~3 lines; 6 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-13.01 (expected result longer than ~3 lines; 5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-13.03 (expected result longer than ~3 lines; 5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-15.01 (expected result longer than ~3 lines)."
+}

@@ -89,8 +89,17 @@ function caseBlock(c: SheetRunCase, open = false): string {
   const journey = apiRunBlock(c);
   return `<details class="case ${TONE[c.status]}" id="c-${esc(c.id)}"${open ? " open" : ""}><summary><span class="id">${esc(c.id)}</span><span class="t">${esc(c.title)}</span><span class="pill ${TONE[c.status]}">${esc(c.status)}</span></summary>
 <div class="body"><p class="why">${esc(c.why)}</p>${c.settings?.length ? `<p class="muted"><b>Company settings for this case:</b> ${c.settings.map((x) => `${esc(x.key)} switched from ${esc(JSON.stringify(x.from))} to ${esc(JSON.stringify(x.to))}`).join("; ")} — switched back afterwards.</p>` : ""}${c.repaired ? `<p class="muted"><b>Repaired by the agent:</b> ${esc(c.repaired.how)}. Before the repair: ${esc(c.repaired.before)}</p>` : ""}${c.startedFrom ? `<p class="muted">Started from: ${esc(c.startedFrom)}</p>` : ""}
-<div class="cols"><div><h4>What the case says</h4><ol>${c.case.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p><b>Expected:</b> ${esc(c.case.expected)}</p></div>
+${expectedChecks(c)}<div class="cols"><div><h4>What the case says</h4><ol>${c.case.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p><b>Expected:</b> ${esc(c.case.expected)}</p></div>
 ${journey ? "" : `<div><h4>What the run did</h4>${c.steps.length ? `<ol class="did">${c.steps.map((s) => `<li class="${s.outcome}"><span>${esc(s.words)}</span>${s.detail ? `<em>${esc(s.detail)}</em>` : ""}</li>`).join("")}</ol>` : `<p class="muted">Nothing was run.</p>`}</div>`}</div>${journey}${api}${shots(c.shots)}</div></details>`;
+}
+
+/** the Expected Result point by point, what the run saw, and met / not met — the reason for the tag (23 Dec 2026) */
+function expectedChecks(c: SheetRun["cases"][number]): string {
+  const rows = c.agent?.checks;
+  if (!rows?.length) return "";
+  const cls = (r: string) => (r === "met" ? "yes" : r === "not met" ? "no" : "maybe");
+  const mark = (r: string) => (r === "met" ? "✓ Met" : r === "not met" ? "✗ Not met" : "? Not checked");
+  return `<div class="api"><div class="apistep"><b>Against the expected result — ${rows.filter((x) => x.result === "met").length} of ${rows.length} points met</b><ul>${rows.map((x) => `<li class="${cls(x.result)}">${mark(x.result)} · ${esc(x.expected)}${x.saw ? ` — saw: ${esc(x.saw)}` : ""}</li>`).join("")}</ul></div></div>`;
 }
 
 export function renderSheetReport(run: SheetRun): string {

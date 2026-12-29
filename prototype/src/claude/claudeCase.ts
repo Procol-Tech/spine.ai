@@ -21,10 +21,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { commonStepsPrompt, saveFastWay } from "../checks/commonSteps.js";
 import { extractRecordings, saveRecording } from "./recordings.js";
-import { chromium, type Browser } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import type { SheetCase } from "../checks/sheetCases.js";
 import { correctionWords } from "./stepCorrections.js";
 import { toolServers, toolServersMissing } from "./toolServers.js";
+import { brainPrompt } from "../brain/brain.js";
+import { startCaseCapture } from "./apiCapture.js";
 
 const PROTO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const RCA = resolve(PROTO, "..");
@@ -160,36 +162,92 @@ export async function agentInput(events: AgentInput[]): Promise<{ ok: boolean; e
   return { ok: true };
 }
 
+/** longest a pane keeps its last finished picture while its page is still drawing itself */
+const HOLD_MAX_MS = 5_000;
+/** run inside the page; plain text, because tsx would wrap a function's inner helpers in a __name() the page lacks */
+const SETTLE_LOOK = `(() => {
+  const loader = [...document.querySelectorAll('[class*="loader" i], [class*="skeleton" i], .ant-spin-spinning')].some(function (el) {
+    if (el === document.documentElement || el === document.body) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  });
+  return { busy: document.readyState !== "complete" || loader, n: document.getElementsByTagName("*").length };
+})()`;
+
+/**
+ * Is the page finished drawing, so that a picture of it is worth showing? (23 Dec: "vendor portal glitches when open
+ * on my platform".) Procol pages arrive in stages — blank page with a spinner (styles_loader__…), header only, grey
+ * placeholder rows, greyed buttons, then the page — and each stage, pictured once a second, read as a jump. So a
+ * pane shows a new picture only when Procol's loader is gone and the page has stopped growing since the last tick;
+ * otherwise it keeps its last picture, for at most HOLD_MAX_MS, so a page that never sits still still updates.
+ * Read-only: it counts the page's elements and looks for a loader, it never changes the page.
+ */
+export async function settled(page: Page, s: { n: number; since: number; shown: boolean }): Promise<boolean> {
+  const look = await Promise.race([
+    page.evaluate(SETTLE_LOOK) as Promise<{ busy: boolean; n: number }>,
+    sleep(700).then(() => null),
+  ]).catch(() => null); // mid-navigation: the page is not there to read
+  const now = Date.now();
+  const calm = !!look && !look.busy && look.n === s.n;
+  s.n = look?.n ?? -1;
+  if (calm || !s.shown) { s.since = now; return true; } // nothing shown yet: show what there is
+  if (!s.since) s.since = now;
+  if (now - s.since >= HOLD_MAX_MS) { s.since = now; return true; }
+  return false;
+}
+
 /**
  * spine's own eye on the same Chrome, about once a second: the buyer's newest page as the main picture and the vendor
  * portal's tab (quotes.ag-ri.in) as a second one beside it (21 Dec: "open buyer and vendor portal side by side").
  * A tab that cannot be pictured this tick (a background tab mid-load) keeps its last picture.
  */
-async function watchScreen(endpoint: string, frame: (b64: string, pane?: "side") => void): Promise<() => Promise<void>> {
+export async function watchScreen(endpoint: string, frame: (b64: string, pane?: "side") => void): Promise<() => Promise<void>> {
   let browser: Browser | null = null;
-  let on = true, busy = false;
-  try { browser = await chromium.connectOverCDP(endpoint, { timeout: 15_000 }); } catch { return async () => { /* no live view */ }; }
-  agentLive.browser = browser;
+  let on = true;
+  // 28 Dec ("ur ticking them urslef while the screen is stuck"): S1's pictures stopped 20 s into the case while the
+  // agent worked on for minutes — the link to its Chrome had gone quiet and nothing ever reconnected. Now the link is
+  // remade when it drops, or when no picture has come for STALE_MS while the browser has pages; each tick is capped,
+  // so one screenshot that never returns cannot freeze the view; and the server log says when it happens.
+  const STALE_MS = 10_000, TICK_CAP_MS = 8_000;
+  const connect = async (): Promise<boolean> => {
+    try {
+      const b = await chromium.connectOverCDP(endpoint, { timeout: 15_000 });
+      b.on("disconnected", () => { if (browser === b) { browser = null; if (on) console.log("[live view] the link to the agent's Chrome dropped — reconnecting"); } });
+      browser = b; agentLive.browser = b;
+      return true;
+    } catch { return false; }
+  };
+  if (!(await connect())) return async () => { /* no live view */ };
+  let lastShot = Date.now();
+  /** per pane: the page's size at the last tick, and since when its picture has been held back */
+  const calm: Record<"main" | "side", { n: number; since: number; shown: boolean }> = { main: { n: -1, since: 0, shown: false }, side: { n: -1, since: 0, shown: false } };
+  const tick = async (b: Browser) => {
+    const { buyer, vendor } = livePages(b);
+    const main = buyer ?? vendor;
+    if (!main) { lastShot = Date.now(); return; } // nothing open yet: nothing to picture is not a stall
+    if (agentLive.held || await settled(main, calm.main)) {
+      try { frame((await main.screenshot({ type: "jpeg", quality: 55, timeout: 4_000 })).toString("base64")); calm.main.shown = true; lastShot = Date.now(); } catch { /* next tick */ }
+    } else lastShot = Date.now(); // held back on purpose while the page draws itself
+    if (buyer && vendor && (agentLive.held || await settled(vendor, calm.side))) {
+      try { frame((await vendor.screenshot({ type: "jpeg", quality: 55, timeout: 2_500 })).toString("base64"), "side"); calm.side.shown = true; } catch { /* keeps its last picture */ }
+    }
+  };
   const loop = async () => {
     while (on) {
       await sleep(agentLive.held ? 350 : 900);
-      if (busy || !browser) continue;
-      busy = true;
-      try {
-        const { buyer, vendor } = livePages(browser);
-        const main = buyer ?? vendor;
-        if (main) {
-          try { frame((await main.screenshot({ type: "jpeg", quality: 55, timeout: 4_000 })).toString("base64")); } catch { /* next tick */ }
-        }
-        if (buyer && vendor) {
-          try { frame((await vendor.screenshot({ type: "jpeg", quality: 55, timeout: 2_500 })).toString("base64"), "side"); } catch { /* keeps its last picture */ }
-        }
-      } catch { /* a page mid-navigation: next tick */ }
-      busy = false;
+      if (!on) break;
+      if (!browser) { if (!(await connect())) await sleep(2_000); else console.log("[live view] reconnected to the agent's Chrome"); continue; }
+      const b = browser;
+      await Promise.race([tick(b).catch(() => { /* a page mid-navigation: next tick */ }), sleep(TICK_CAP_MS)]);
+      if (on && browser === b && Date.now() - lastShot > STALE_MS) {
+        console.log(`[live view] no picture for ${Math.round((Date.now() - lastShot) / 1000)} s — remaking the link to the agent's Chrome`);
+        browser = null; lastShot = Date.now();
+        try { await Promise.race([b.close(), sleep(3_000)]); } catch { /* the CDP link only */ }
+      }
     }
   };
   void loop();
-  return async () => { on = false; if (agentLive.browser === browser) agentLive.browser = null; try { await browser?.close(); } catch { /* the CDP link only */ } };
+  return async () => { on = false; const b = browser; browser = null; if (agentLive.browser === b) agentLive.browser = null; try { await b?.close(); } catch { /* the CDP link only */ } };
 }
 
 
@@ -231,7 +289,7 @@ function caseText(c: SheetCase, companyId: number): string {
   const line = (k: string, v: unknown) => (v && String(v).trim() && !/^(none|-)$/i.test(String(v).trim()) ? `${k}: ${String(v).trim()}\n` : "");
   return [line("Case", c.id), line("Title", c.title), line("Module", c.module), line("Scenario", c.scenario), line("Role", c.role), line("Portal", c.portal),
     line("Pre-conditions", c.preconditions), line("Configs needed", c.configs), line("Test data", c.testData), `Test steps:\n${steps}\n`,
-    line("Expected result", c.expected), line("Reference", c.reference), fix ? `\n${fix}\n` : "",
+    line("Expected result", c.expected), line("Reference", c.reference), fix ? `\n${fix}\n` : "", brainPrompt(companyId),
     commonStepsPrompt(companyId, `${c.title} ${steps} ${c.expected} ${c.preconditions}`)].join("");
 }
 
@@ -278,9 +336,13 @@ TIME BOX: about ${Number(process.env.SPINE_CASE_TIMEOUT_MIN) || 25} minutes for 
 4. Settings the case needs: only through config_read / config_switch, and config_restore right after; never a setting of class mails, integration or access.
 5. Do the Test Steps exactly as written, in order, on the portal the case names. Never replace a written step by another step or a request; if only requests were possible for a screen step, the status is at best "Couldn't Tell".
 6. Judge from the case's Expected Result (the PRD), never from the code. A suspected bug gets a control run first.
+   VERDICT = PASS OR FAIL against the Expected Result (23 Dec 2026, the tester: "since im also giving expected result as well, give the tag pass/fail after the run finishes"):
+   split the Expected Result into its points and fill "expected_checks", one row per point — what it says, what the screen or the record really showed, and "met" / "not met" / "not checked". Check each point on the screen and, where a record holds it, with procol db_select too.
+   Every point met → status "Pass". Any point not met (after its control run) → status "Fail", with the bug. "Observation" is not a verdict for a case with an Expected Result.
+   "Couldn't Tell" only when a point could not be checked at all because the automation or the environment stopped the run before it (never because the product did something else) — then say which point and why in "actual".
 7. Approvals only by the record's own item_uuid. Never touch records this run did not make.
 ATTACHMENTS: when a form needs a document (Supporting Document, attachment, upload), click its upload control so the file chooser opens, then browser_file_upload with ${TEST_DOC} — a test PDF made for this. Never upload anything else from this computer.
-HOW YOU TALK — the tester watches your words live, like a colleague narrating. Once your plan is shown, START EVERY SENTENCE WITH THE NUMBER OF THE PLAN STEP it belongs to, in square brackets — "[3] Setting Status to Approved." — so the plan ticks off on the tester's screen as you go. Before every action write ONE short plain-English sentence with Procol's own screen words: what you are about to do and why ("Opening Purchase Requisitions to find an open PR line."). After every check write one sentence saying what you saw ("The PR shows 2 line items, both Open."). When you are stuck, say exactly where and why ("Stuck on step 4: there is no 'Details' on the line — checking the ⋮ menu next."). Never name tools, code or JSON in these sentences.
+HOW YOU TALK — the tester watches your words live, like a colleague narrating. Once your plan is shown, START EVERY SENTENCE WITH THE NUMBER OF THE PLAN STEP it belongs to, in square brackets — "[3] Setting Status to Approved." — so the plan ticks off on the tester's screen as you go. Use YOUR PLAN's numbers, never the sheet's: when the plan merges sheet steps (an "Expected: …" line folded into a check), the numbers differ — a plan of 11 steps never says [12] (23 Dec 2026, CT-11 said "Step 12" on an 11-step plan). Before every action write ONE short plain-English sentence with Procol's own screen words: what you are about to do and why ("Opening Purchase Requisitions to find an open PR line."). After every check write one sentence saying what you saw ("The PR shows 2 line items, both Open."). When you are stuck, say exactly where and why ("Stuck on step 4: there is no 'Details' on the line — checking the ⋮ menu next."). Never name tools, code or JSON in these sentences.
 8. Nobody answers during the run. When the case leaves a choice open (which record, which vendor, which value), take the most sensible one yourself, say which in "actual", and put the question in "questions". Use "Not Run" only when no safe choice exists.
 SPEED — the tester waits for every turn, so spend as few as you can:
 - Never search or read old run logs, evidence or .stream.jsonl files; what earlier cases found is in the case message. Look records up with procol db_select (one query that gets everything you need, not one per field).
@@ -349,6 +411,24 @@ export interface AgentTrace {
    *  · F environment · G tool bug · H judging doubt · T out of time / turns (set by spine). Argus's triage reads it. */
   cause?: string;
   steps: Array<{ n: number; step: string; did: string; saw: string; ok: boolean; skipped?: boolean }>;
+  /** each point of the Expected Result: what it says, what was seen, met / not met / not checked (23 Dec 2026) */
+  checks?: ExpectedCheck[];
+}
+export interface ExpectedCheck { expected: string; saw: string; result: "met" | "not met" | "not checked" }
+
+/** The tag follows the Expected Result's points (23 Dec 2026, Aanya: "give the tag pass/fail after the run finishes"):
+ *  any point not met → Fail; every point met → Pass (a step that failed and was done again does not matter: the
+ *  Expected Result was seen); a point left unchecked never passes — the agent's own status stays ("Couldn't tell"),
+ *  and its Pass becomes "Partly checked". Exported for the unit test. */
+export function verdictFromChecks(status: Verdict, checks: ExpectedCheck[] | undefined): Verdict {
+  const rows = (checks ?? []).filter((x) => x && String(x.expected ?? "").trim());
+  if (!rows.length || status === "Not run") return status;
+  if (rows.some((x) => x.result === "not met")) return "Fail";
+  if (rows.every((x) => x.result === "met")) return "Pass";
+  // 23 Dec (AM_001: 5 met, 6 not checked, the agent said "Couldn't tell"): some points proven and none failed is
+  // "Partly checked", whatever the agent called it; its own word stands only when nothing could be checked
+  if (rows.some((x) => x.result === "met")) return "Partly checked";
+  return status;
 }
 
 /**
@@ -365,6 +445,8 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   const { chrome, reused } = await chromeFor(o.browserKey, !!o.visible);
   line(reused ? "» Reading the case — the browser is already open and signed in from the last case." : "» Getting a browser ready and reading the case.");
   const stopWatching = await watchScreen(chrome.endpoint, frame);
+  // every API call of the case, so it can also run as an API test (apiCapture.ts, 28 Dec)
+  const apiCap = await startCaseCapture(chrome.endpoint, c, o.companyId, run, out);
   // a fresh Chrome: spine signs the buyer in before the agent starts (16 Dec, Animesh); a shared one already is
   let preSigned = false;
   if (!reused) {
@@ -377,7 +459,7 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   const planFlag = join(out, `.plan-${c.id.replace(/[^\w.-]/g, "_")}-${t0}`);
   const mcp = {
     mcpServers: {
-      procol: { ...all.procol, env: { ...(all.procol.env ?? {}), SPINE_PLAN_FLAG: planFlag, SPINE_CDP: chrome.endpoint, SPINE_RUN: run } }, spine: all.spine,
+      procol: { ...all.procol, env: { ...(all.procol.env ?? {}), SPINE_PLAN_FLAG: planFlag, SPINE_CDP: chrome.endpoint, SPINE_RUN: run, ...(apiCap ? { SPINE_API_CAPTURE: apiCap.toolLog } : {}) } }, spine: all.spine,
       browser: { command: all.browser.command, args: ["--cdp-endpoint", chrome.endpoint, "--caps", "storage", "--output-dir", join(out, "browser")] },
     },
   };
@@ -385,7 +467,7 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   // THE PLAN COMES FIRST, enforced (21 Dec 2026: asked in words, the agent still clicked first): every browser tool is
   // refused until spine has seen the "PLAN:" message (it writes planFlag then), so the tester always sees the plan
   // before the first click
-  let lastStep = 0, timedOut = false;
+  let lastStep = 0, timedOut = false, toolsDown = "";
   /** the agent's own sentences, with the plan step each belongs to — kept so a case cut off still shows what it did */
   const said: Array<{ n: number; text: string }> = [];
   let planNow: string[] = [];
@@ -424,24 +506,38 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   }, 15_000);
   let pending = "", last: any = null, err = "";
   const stream: string[] = [];
+  const streamAt: number[] = [];
   child.stdout.on("data", (b) => {
     pending += b;
     let nl: number;
     while ((nl = pending.indexOf("\n")) >= 0) {
       const raw = pending.slice(0, nl); pending = pending.slice(nl + 1);
-      stream.push(raw);
+      stream.push(raw); streamAt.push(Date.now());
       let ev: any; try { ev = JSON.parse(raw); } catch { continue; }
       if (ev.type === "result") { last = ev; continue; }
+      // 23 Dec (CT-8): the browser tool server failed to start and the agent spent 2 minutes without a browser —
+      // a case whose tool servers did not start stops at once and says so
+      if (ev.type === "system" && ev.subtype === "init" && !toolsDown) {
+        const down = (ev.mcp_servers ?? []).filter((m: any) => m?.status && m.status !== "connected").map((m: any) => String(m.name));
+        if (down.length) { toolsDown = down.join(", "); line(`» Stopping: the agent's ${toolsDown} tools did not start, so it cannot work the screen.`); stopAll(); }
+        continue;
+      }
       if (ev.type !== "assistant") continue;
       for (const blk of ev.message?.content ?? []) {
         if (blk.type === "text" && /(^|\n)\s*[#*]*\s*(my |the |here'?s my )?plan\b[^\n]*:?/i.test(blk.text ?? "") && (blk.text.match(/^\s*\d+[.)]\s+/gm) ?? []).length >= 2) {
           // the agent's plan: shown as a list beside the case's written steps, where the tester can correct it
           const steps = blk.text.split("\n").map((x: string) => x.trim()).filter((x: string) => /^\d+[.)]\s+/.test(x)).map((x: string) => x.replace(/^\d+[.)]\s+/, "").replace(/\*\*/g, "").slice(0, 300));
           if (steps.length) { try { writeFileSync(planFlag, "seen"); } catch { /* the hook keeps asking */ } planNow = steps; o.onPlan?.(steps); line(`» My plan: ${steps.length} steps (shown beside the case — correct them if they are wrong).`); }
-        } else if (blk.type === "text" && blk.text?.trim() && !blk.text.trim().startsWith("{")) for (const s of blk.text.trim().split("\n").map((x: string) => x.trim()).filter(Boolean).slice(0, 3)) {
+        } else if (blk.type === "text" && blk.text?.trim() && !blk.text.trim().startsWith("{")) for (const s of blk.text.trim().split("\n").map((x: string) => x.trim()).filter(Boolean).slice(0, 3)
+          // 28 Dec (PO-10, "why 2 steps not ticked?"): "[2] PO acknowledged. [3] Raising an IR…" on ONE line — every
+          // "[n] " that opens a sentence is its own step line, not only the first
+          .flatMap((x: string) => x.split(/(?<=^|[.!?:;)]\s*|\s)(?=\[\d{1,2}\]\s+\S)/).map((y: string) => y.trim()).filter(Boolean))) {
           // "[3] Opening PO A…" = working on plan step 3: the plan box ticks off the steps before it (22 Dec)
           const m = s.match(/^\[(\d{1,2})\]\s*(.*)$/);
-          if (m) { lastStep = Math.max(lastStep, Number(m[1])); o.onStep?.(Number(m[1])); said.push({ n: Number(m[1]), text: m[2] }); line(`» Step ${m[1]} · ${m[2].slice(0, 230)}`); }
+          // 23 Dec (CT-11, "step12?? i only see 11 steps"): the agent slipped into the sheet's numbering (13 written
+          // steps, 11 in its plan) — a number past the plan's last step is the last step, never "12 of 11"
+          const n = planNow.length ? Math.min(Number(m?.[1]), planNow.length) : Number(m?.[1]);
+          if (m) { lastStep = Math.max(lastStep, n); o.onStep?.(n); said.push({ n, text: m[2] }); line(`» Step ${n} · ${m[2].slice(0, 230)}`); }
           else { said.push({ n: lastStep, text: s }); line(`» ${s.slice(0, 240)}`); }
         }
         else if (blk.type === "tool_use" && /show_plan$/.test(blk.name) && Array.isArray(blk.input?.steps)) {
@@ -457,6 +553,8 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   clearInterval(killer);
   if (agentLive.caseId === c.id) { try { rmSync(holdFile, { force: true }); } catch { /* gone */ } Object.assign(agentLive, { caseId: "", holdFile: "", held: false, say: null }); }
   await stopWatching();
+  const capLine = await apiCap?.finish(stream, streamAt).catch(() => null);
+  if (capLine) line(capLine);
   try { rmSync(planFlag, { force: true }); rmSync(`${planFlag}.n`, { force: true }); } catch { /* gone */ }
   // a shared Chrome stays for the next case — unless this one ended without a result (frozen / stopped: start clean)
   const clean = !!last && !stopped;
@@ -467,13 +565,14 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
   // the common-step blocks done by hand in this case become recordings the next run replays without the AI (22 Dec)
   try {
     for (const r of extractRecordings(stream, o.companyId, `run ${run} ${c.id}`)) {
-      saveRecording(r);
-      line(`» Recorded ${r.block} (${r.steps.length} steps) — the next run replays it in seconds.`);
+      if (saveRecording(r)) line(`» Recorded ${r.block} (${r.steps.length} steps) — the next run replays it in seconds.`);
+      else line(`» Kept the hand-made ${r.block} recording (this case's own copy was not saved over it).`);
     }
   } catch { /* a recording is a bonus */ }
 
   const res = last?.structured_output ?? (() => { const m = String(last?.result ?? "").match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null; } catch { return null; } })();
   const ms = Date.now() - t0;
+  if (toolsDown) return { status: "Not run", why: `Nothing was run: the agent's ${toolsDown} tools did not start (spine's tool set-up, not Procol). Restart spine and run it again.`, ms, steps: [] };
   if (!res) {
     // why it stopped, for Argus: T = out of time / turns (a platform matter), never a product verdict
     const stopTrace = (why: string): AgentTrace => ({ actual: why, questions: [], model: o.model ?? process.env.SPINE_AGENT_MODEL ?? "claude-opus-5-5", turns: last?.num_turns, minutes: Math.round(ms / 6000) / 10, sessionId: last?.session_id, steps: [], cause: timedOut || /max_turns/.test(String(last?.subtype ?? "")) ? "T" : "G" });
@@ -499,7 +598,12 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
     }
     return { status: stopped ? "Not run" : "Couldn't tell", why, ms, steps: [], trace: stopped ? undefined : stopTrace(why) };
   }
-  const status = VERDICT[res.status] ?? "Couldn't tell";
+  const checks: ExpectedCheck[] = (Array.isArray(res.expected_checks) ? res.expected_checks : [])
+    .map((x: any) => ({ expected: String(x?.expected ?? "").trim(), saw: String(x?.saw ?? "").trim(), result: (["met", "not met", "not checked"].includes(x?.result) ? x.result : "not checked") as ExpectedCheck["result"] }))
+    .filter((x: ExpectedCheck) => x.expected);
+  const agentSaid = VERDICT[res.status] ?? "Couldn't tell";
+  const status = verdictFromChecks(agentSaid, checks);
+  if (status !== agentSaid) line(`» Tag from the Expected Result: ${status} (${checks.filter((x) => x.result === "met").length} of ${checks.length} points met${checks.some((x) => x.result === "not met") ? `; not met: ${checks.filter((x) => x.result === "not met").map((x) => x.expected).join("; ").slice(0, 200)}` : ""}).`);
   const steps = (Array.isArray(res.steps) ? res.steps : []).map((s: any, i: number) => ({
     n: Number(s.n) || i + 1, words: String(s.step ?? s.did ?? ""),
     outcome: (s.how === "skipped" ? "not reached" : s.ok ? (/check/i.test(String(s.step)) ? "checked" : "done") : "failed") as AgentCaseResult["steps"][number]["outcome"],
@@ -526,6 +630,7 @@ export async function runCaseWithAgent(c: SheetCase, o: { companyId: number; vis
       rfxPo: res.rfx_po ? String(res.rfx_po) : undefined,
       cause: status === "Pass" ? undefined : (String(res.cause ?? "").trim().match(/^[A-H]/)?.[0]),
       steps: (Array.isArray(res.steps) ? res.steps : []).map((x: any, i: number) => ({ n: Number(x.n) || i + 1, step: String(x.step ?? ""), did: String(x.did ?? ""), saw: String(x.saw ?? ""), ok: !!x.ok, ...(x.how === "skipped" ? { skipped: true } : {}) })),
+      ...(checks.length ? { checks } : {}),
     },
   };
 }

@@ -1,0 +1,519 @@
+{
+  "id": "prd-my72ry7j",
+  "key": "prd-my72ry7j",
+  "name": "AMNS PRD - Event List Page",
+  "fileName": "AMNS PRD - Event List Page.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T09:28:56.047Z",
+  "updatedAt": "2026-12-28T09:28:56.047Z",
+  "chars": 2846,
+  "text": "AMNS PRD - Event List Page\n28 Dec 2026 · aanya\nThe buyer’s Event List loads faster after a frontend and backend optimization, with no\nchange to existing behaviour.\nRequirements\nID Area Requirement\nELP-01 Performance The page loads within the agreed benchmark and never\nslower than the baseline (Q1).\nELP-02 Performance Accounts with 1,000 or more events load without freezing or\ntimeouts. Repeated navigation does not slow the page down.\nELP-03 Data Rows match source data with no missing, duplicate or\nswapped values: event name, RFX number, creator, dates and\nstatus.\nELP-04 Data Counts match the records and the filters applied.\nELP-05 Data Every supported status shows the correct label and styling,\nincluding draft, scheduled, live, evaluation, completed and\nwithdrawn.\nELP-06 Data Dates use the same timezone and format on the list and the\ndetails page, with no shift near midnight.\nELP-07 Data Created, updated, deleted and withdrawn events show\ncorrectly on returning to the list.\nELP-08 Sorting The existing default order is kept (Q2). Event name and date\nsort in both directions.\nELP-09 Pagination Each page shows the right records. Page size can be\nchanged, and pagination updates with it.\nELP-10 Search Search works on exact and partial event name and on RFX\nnumber, across all pages. Spaces around the text do not hide\nvalid results. No match shows a no-results state.\nELP-11 Filters Status and date-range filters work alone and combined with\nsearch. Results satisfy all conditions. Clearing filters restores\nthe full list.\nELP-12 Filters Date-range boundaries follow the existing filter rule (Q2).\n1 / 2\nID Area Requirement\nELP-13 Navigation Selecting a row opens that event. Row actions match the\nevent state and the user’s permissions.\nELP-14 Navigation Back and Forward keep or reset search, filters and page as\nthey do today.\nELP-15 Requests Only the latest search or filter result is shown, even if an older\nresponse arrives last. Repeated refreshes do not duplicate\nrows.\nELP-16 Requests The list API returns correct records, totals and pagination\ndata. The page makes no unnecessary repeated calls.\nELP-17 Error handling Slow responses show a loading state, API failures show an\nerror or retry state, and an empty list shows an empty state.\nELP-18 Security Users see and act only on events in their access scope.\nOpening an unauthorized event by URL is denied, and an\nexpired session goes through sign-in.\nELP-19 UI Long names and special characters do not break search or\nlayout. The page is usable at desktop and laptop sizes and at\nsupported zoom levels, with no new console errors.\nOpen questions\nNo. Question\nQ1 What is the load-time target in seconds, for normal and large accounts?\nQ2 What are the current default sort order and date-range boundary rule? The cases\nrefer to existing behaviour without stating it.\n2 / 2",
+  "module": "Sourcing – buyer Event List page (AMNS)",
+  "summary": "Frontend and backend changes make the buyer's Event List load faster, with no change to existing behaviour. The PRD lists 19 requirements (ELP-01 to ELP-19) that check speed, data accuracy, sorting, pagination, search, filters, navigation, API requests, error states, security and UI are all unchanged or better.",
+  "features": [
+    {
+      "title": "Overview",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "Overview",
+          "text": "After the frontend and backend optimization, the buyer's Event List loads faster.",
+          "kind": "timing"
+        },
+        {
+          "id": "R2",
+          "feature": "Overview",
+          "text": "The optimization causes no change to existing Event List behaviour.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Performance (ELP-01, ELP-02)",
+      "rules": [
+        {
+          "id": "R3",
+          "feature": "Requirements – Performance (ELP-01, ELP-02)",
+          "text": "ELP-01: The Event List page loads within the agreed benchmark (target pending Q1).",
+          "kind": "timing"
+        },
+        {
+          "id": "R4",
+          "feature": "Requirements – Performance (ELP-01, ELP-02)",
+          "text": "ELP-01: The Event List page never loads slower than the baseline.",
+          "kind": "timing"
+        },
+        {
+          "id": "R5",
+          "feature": "Requirements – Performance (ELP-01, ELP-02)",
+          "text": "ELP-02: Accounts with 1,000 or more events load the Event List without freezing.",
+          "kind": "limit"
+        },
+        {
+          "id": "R6",
+          "feature": "Requirements – Performance (ELP-01, ELP-02)",
+          "text": "ELP-02: Accounts with 1,000 or more events load the Event List without timeouts.",
+          "kind": "limit"
+        },
+        {
+          "id": "R7",
+          "feature": "Requirements – Performance (ELP-01, ELP-02)",
+          "text": "ELP-02: Repeated navigation does not slow the Event List page down.",
+          "kind": "timing"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Data (ELP-03 to ELP-07)",
+      "rules": [
+        {
+          "id": "R8",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-03: Each row shows event name, RFX number, creator, dates and status.",
+          "kind": "surface"
+        },
+        {
+          "id": "R9",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-03: Rows match source data with no missing values.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R10",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-03: Rows match source data with no duplicate values.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R11",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-03: Rows match source data with no swapped values.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R12",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-04: Counts match the records.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R13",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-04: Counts match the filters applied.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R14",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-05: Every supported status shows the correct label and styling, including draft, scheduled, live, evaluation, completed and withdrawn.",
+          "kind": "surface"
+        },
+        {
+          "id": "R15",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-06: Dates use the same timezone on the list and on the details page.",
+          "kind": "surface"
+        },
+        {
+          "id": "R16",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-06: Dates use the same format on the list and on the details page.",
+          "kind": "surface"
+        },
+        {
+          "id": "R17",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-06: Dates do not shift near midnight.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R18",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-07: A created event shows correctly on returning to the list.",
+          "kind": "flow"
+        },
+        {
+          "id": "R19",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-07: An updated event shows correctly on returning to the list.",
+          "kind": "flow"
+        },
+        {
+          "id": "R20",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-07: A deleted event shows correctly on returning to the list.",
+          "kind": "flow"
+        },
+        {
+          "id": "R21",
+          "feature": "Requirements – Data (ELP-03 to ELP-07)",
+          "text": "ELP-07: A withdrawn event shows correctly on returning to the list.",
+          "kind": "flow"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Sorting (ELP-08)",
+      "rules": [
+        {
+          "id": "R22",
+          "feature": "Requirements – Sorting (ELP-08)",
+          "text": "ELP-08: The existing default sort order is kept (order pending Q2).",
+          "kind": "rule"
+        },
+        {
+          "id": "R23",
+          "feature": "Requirements – Sorting (ELP-08)",
+          "text": "ELP-08: Event name sorts in both directions.",
+          "kind": "rule"
+        },
+        {
+          "id": "R24",
+          "feature": "Requirements – Sorting (ELP-08)",
+          "text": "ELP-08: Date sorts in both directions.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Pagination (ELP-09)",
+      "rules": [
+        {
+          "id": "R25",
+          "feature": "Requirements – Pagination (ELP-09)",
+          "text": "ELP-09: Each page shows the right records.",
+          "kind": "rule"
+        },
+        {
+          "id": "R26",
+          "feature": "Requirements – Pagination (ELP-09)",
+          "text": "ELP-09: Page size can be changed.",
+          "kind": "rule"
+        },
+        {
+          "id": "R27",
+          "feature": "Requirements – Pagination (ELP-09)",
+          "text": "ELP-09: Pagination updates when the page size is changed.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Search (ELP-10)",
+      "rules": [
+        {
+          "id": "R28",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: Search works on the exact event name.",
+          "kind": "rule"
+        },
+        {
+          "id": "R29",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: Search works on a partial event name.",
+          "kind": "rule"
+        },
+        {
+          "id": "R30",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: Search works on RFX number.",
+          "kind": "rule"
+        },
+        {
+          "id": "R31",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: Search returns matches across all pages, not only the current page.",
+          "kind": "rule"
+        },
+        {
+          "id": "R32",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: Spaces around the search text do not hide valid results.",
+          "kind": "field"
+        },
+        {
+          "id": "R33",
+          "feature": "Requirements – Search (ELP-10)",
+          "text": "ELP-10: A search with no match shows a no-results state.",
+          "kind": "surface"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Filters (ELP-11, ELP-12)",
+      "rules": [
+        {
+          "id": "R34",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-11: The status filter works on its own.",
+          "kind": "rule"
+        },
+        {
+          "id": "R35",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-11: The date-range filter works on its own.",
+          "kind": "rule"
+        },
+        {
+          "id": "R36",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-11: The status and date-range filters work combined with search.",
+          "kind": "rule"
+        },
+        {
+          "id": "R37",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-11: Results satisfy all applied conditions.",
+          "kind": "rule"
+        },
+        {
+          "id": "R38",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-11: Clearing filters restores the full list.",
+          "kind": "flow"
+        },
+        {
+          "id": "R39",
+          "feature": "Requirements – Filters (ELP-11, ELP-12)",
+          "text": "ELP-12: Date-range boundaries follow the existing filter rule (rule pending Q2).",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Navigation (ELP-13, ELP-14)",
+      "rules": [
+        {
+          "id": "R40",
+          "feature": "Requirements – Navigation (ELP-13, ELP-14)",
+          "text": "ELP-13: Selecting a row opens that event.",
+          "kind": "flow"
+        },
+        {
+          "id": "R41",
+          "feature": "Requirements – Navigation (ELP-13, ELP-14)",
+          "text": "ELP-13: Row actions match the event state.",
+          "kind": "rule"
+        },
+        {
+          "id": "R42",
+          "feature": "Requirements – Navigation (ELP-13, ELP-14)",
+          "text": "ELP-13: Row actions match the user's permissions.",
+          "kind": "role"
+        },
+        {
+          "id": "R43",
+          "feature": "Requirements – Navigation (ELP-13, ELP-14)",
+          "text": "ELP-14: Browser Back keeps or resets search, filters and page the same way it does today.",
+          "kind": "flow"
+        },
+        {
+          "id": "R44",
+          "feature": "Requirements – Navigation (ELP-13, ELP-14)",
+          "text": "ELP-14: Browser Forward keeps or resets search, filters and page the same way it does today.",
+          "kind": "flow"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Requests (ELP-15, ELP-16)",
+      "rules": [
+        {
+          "id": "R45",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-15: Only the latest search result is shown, even if an older response arrives last.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R46",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-15: Only the latest filter result is shown, even if an older response arrives last.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R47",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-15: Repeated refreshes do not duplicate rows.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R48",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-16: The list API returns the correct records.",
+          "kind": "surface"
+        },
+        {
+          "id": "R49",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-16: The list API returns correct totals.",
+          "kind": "surface"
+        },
+        {
+          "id": "R50",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-16: The list API returns correct pagination data.",
+          "kind": "surface"
+        },
+        {
+          "id": "R51",
+          "feature": "Requirements – Requests (ELP-15, ELP-16)",
+          "text": "ELP-16: The page makes no unnecessary repeated API calls.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Error handling (ELP-17)",
+      "rules": [
+        {
+          "id": "R52",
+          "feature": "Requirements – Error handling (ELP-17)",
+          "text": "ELP-17: Slow responses show a loading state.",
+          "kind": "surface"
+        },
+        {
+          "id": "R53",
+          "feature": "Requirements – Error handling (ELP-17)",
+          "text": "ELP-17: API failures show an error or retry state.",
+          "kind": "surface"
+        },
+        {
+          "id": "R54",
+          "feature": "Requirements – Error handling (ELP-17)",
+          "text": "ELP-17: An empty list shows an empty state.",
+          "kind": "surface"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – Security (ELP-18)",
+      "rules": [
+        {
+          "id": "R55",
+          "feature": "Requirements – Security (ELP-18)",
+          "text": "ELP-18: Users see only events in their access scope.",
+          "kind": "role"
+        },
+        {
+          "id": "R56",
+          "feature": "Requirements – Security (ELP-18)",
+          "text": "ELP-18: Users can act only on events in their access scope.",
+          "kind": "role"
+        },
+        {
+          "id": "R57",
+          "feature": "Requirements – Security (ELP-18)",
+          "text": "ELP-18: Opening an unauthorized event by URL is denied.",
+          "kind": "role"
+        },
+        {
+          "id": "R58",
+          "feature": "Requirements – Security (ELP-18)",
+          "text": "ELP-18: An expired session goes through sign-in.",
+          "kind": "flow"
+        }
+      ]
+    },
+    {
+      "title": "Requirements – UI (ELP-19)",
+      "rules": [
+        {
+          "id": "R59",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: Long event names do not break search.",
+          "kind": "field"
+        },
+        {
+          "id": "R60",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: Long event names do not break the layout.",
+          "kind": "field"
+        },
+        {
+          "id": "R61",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: Special characters do not break search.",
+          "kind": "field"
+        },
+        {
+          "id": "R62",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: Special characters do not break the layout.",
+          "kind": "field"
+        },
+        {
+          "id": "R63",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: The page is usable at desktop sizes.",
+          "kind": "rule"
+        },
+        {
+          "id": "R64",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: The page is usable at laptop sizes.",
+          "kind": "rule"
+        },
+        {
+          "id": "R65",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: The page is usable at supported zoom levels.",
+          "kind": "rule"
+        },
+        {
+          "id": "R66",
+          "feature": "Requirements – UI (ELP-19)",
+          "text": "ELP-19: The page produces no new console errors.",
+          "kind": "rule"
+        }
+      ]
+    }
+  ],
+  "known": [],
+  "openQuestions": [
+    "Q1 / ELP-01: What is the load-time target in seconds for normal accounts and for large accounts?",
+    "ELP-01: How is the baseline measured (which build, environment, network and account size), and who records it?",
+    "Q2 / ELP-08: What is the current default sort order that must be kept?",
+    "Q2 / ELP-12: What is the current date-range boundary rule (are start and end dates inclusive, and in which timezone)?",
+    "Q2: It mentions 'the cases', but the PRD has no numbered test cases. Do test cases exist elsewhere?",
+    "ELP-05: Is the status list (draft, scheduled, live, evaluation, completed, withdrawn) complete, or are there other supported statuses, and where are the expected labels and styling defined?",
+    "ELP-06: Which timezone should dates use (user, tenant or server), and what is the expected date format?",
+    "ELP-07: What does 'show correctly' mean for deleted events (removed from the list or shown with a status) and for withdrawn events?",
+    "ELP-09: Which page sizes are allowed, and does the chosen page size persist across navigation?",
+    "ELP-10: Is search case-sensitive, and does it also match creator or other fields?",
+    "ELP-11: Does clearing filters also clear an active search, given that it 'restores the full list'?",
+    "ELP-14: Back and Forward must behave 'as they do today', but the current keep/reset behaviour for search, filters and page is not described.",
+    "ELP-16: How many calls count as 'unnecessary repeated calls'? Is there an expected call count per action?",
+    "ELP-17: How slow must a response be before the loading state appears, and does an API failure show an error state, a retry state, or both?",
+    "ELP-18: What should the user see when an unauthorized event URL is opened (exact message or redirect)?",
+    "ELP-19: Which screen resolutions count as desktop and laptop, and which zoom levels are supported?",
+    "Overview: Is this change only for the AMNS tenant or for all tenants, and is there a feature flag or rollback plan? The PRD mentions neither.",
+    "§Overview: R2 ('no change to existing behaviour') cannot be checked for Event List controls outside ELP-01 to ELP-19. The PRD does not list these controls or describe how they behaved before the optimisation. Needed: a list of those controls with their old behaviour, or access to the old build.",
+    "ELP-13 (Requirements – Navigation): What row actions should a full-rights buyer see for each event status, and which roles (e.g. view-only) remove which actions? Both row-action cases need this reference.",
+    "ELP-18 (Requirements – Security): How is a buyer's access scope assigned within one client (team, creator, role)? We need this to set up a buyer with an out-of-scope same-client event.",
+    "ELP-07 (Requirements – Data): Which event statuses can be deleted and which can be withdrawn? This decides which events the delete and withdraw cases can use.",
+    "TC-01.02 (Total count equals all events listed across every page, none…): what is the exact place where the total count shows is? on the Event List (for example a total or 'showing x of N' label)"
+  ],
+  "readQuestions": [
+    "Q1 / ELP-01: What is the load-time target in seconds for normal accounts and for large accounts?",
+    "ELP-01: How is the baseline measured (which build, environment, network and account size), and who records it?",
+    "Q2 / ELP-08: What is the current default sort order that must be kept?",
+    "Q2 / ELP-12: What is the current date-range boundary rule (are start and end dates inclusive, and in which timezone)?",
+    "Q2: It mentions 'the cases', but the PRD has no numbered test cases. Do test cases exist elsewhere?",
+    "ELP-05: Is the status list (draft, scheduled, live, evaluation, completed, withdrawn) complete, or are there other supported statuses, and where are the expected labels and styling defined?",
+    "ELP-06: Which timezone should dates use (user, tenant or server), and what is the expected date format?",
+    "ELP-07: What does 'show correctly' mean for deleted events (removed from the list or shown with a status) and for withdrawn events?",
+    "ELP-09: Which page sizes are allowed, and does the chosen page size persist across navigation?",
+    "ELP-10: Is search case-sensitive, and does it also match creator or other fields?",
+    "ELP-11: Does clearing filters also clear an active search, given that it 'restores the full list'?",
+    "ELP-14: Back and Forward must behave 'as they do today', but the current keep/reset behaviour for search, filters and page is not described.",
+    "ELP-16: How many calls count as 'unnecessary repeated calls'? Is there an expected call count per action?",
+    "ELP-17: How slow must a response be before the loading state appears, and does an API failure show an error state, a retry state, or both?",
+    "ELP-18: What should the user see when an unauthorized event URL is opened (exact message or redirect)?",
+    "ELP-19: Which screen resolutions count as desktop and laptop, and which zoom levels are supported?",
+    "Overview: Is this change only for the AMNS tenant or for all tenants, and is there a feature flag or rollback plan? The PRD mentions neither."
+  ],
+  "testData": [],
+  "prdCases": [],
+  "note": "Same checks for every variant: 3 added (or the part with %: \"Long and special-character names keep the row layout intact\"; first page load: \"[needs dev harness] Older or filter response arriving last is ignored\"; page change: \"[needs dev harness] Older or filter response arriving last is ignored\") — confirm they apply. Self-review changed 22 cases."
+}

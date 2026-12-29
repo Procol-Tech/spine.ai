@@ -10,6 +10,8 @@
 //   approve_own      approve the pending steps of ONE record of ours, matched only by item_uuid
 //   run_script       run an allow-listed helper script (builders, readers) with its own guards + ours
 //   frontend_health  is the buyer console's front end loading at a usable speed?
+//   make_po          a test PO by API (~40 s): draft, header, lines, the client's Submit / Release buttons, vendor copy
+//                    checked (poMaker.ts, agents/po-maker.json); po_resync puts a released PO's vendor copy right
 //   ids              encode / decode Procol ids
 //   ledger_append    one line per case attempt (the watcher reads these)
 //   ledger_read      read the run ledger (optionally one case)
@@ -130,6 +132,11 @@ const NEVER = [
   [/delete_pr_items|purchase_requests\/(hold|reject|close)/, "PR line changes only on SVC-DUMMY test PRs, through the lead"],
 ] as const;
 
+// 28 Dec (S1: make_po hung 220 s on an ECONNRESET, the retry got "Connection closed"): a late failure nobody waits
+// for any more (Procol answering after a tool already gave up) used to stop this whole process mid-case. Log it to
+// stderr (stdout is the MCP channel) and keep serving.
+process.on("unhandledRejection", (e) => { try { process.stderr.write(`[procol-mcp] late failure ignored: ${String((e as Error)?.message ?? e).split("\n")[0]}\n`); } catch { /* nothing more to do */ } });
+process.on("uncaughtException", (e) => { try { process.stderr.write(`[procol-mcp] error kept from stopping the tools: ${String(e?.message ?? e).split("\n")[0]}\n`); } catch { /* nothing more to do */ } });
 const server = new McpServer({ name: "procol", version: "0.1.0" });
 // every tool's handler, so fast_replay can call approve_own & co. the way the agent did (22 Dec 2026)
 const HANDLERS = new Map<string, (a: any) => Promise<any>>();
@@ -512,9 +519,9 @@ server.registerTool("block_mark", {
 });
 
 server.registerTool("fast_replay", {
-  description: "Do one of the client's common-step blocks (S-PO, S-IR …) by replaying its recording on this run's browser — no AI between the steps, seconds instead of minutes. Call it inside block_mark start / end. It answers JSON: ok true = the block is done (check its end state once); ok false = it stopped at a step — carry on by hand from there. `company`: the run's company.",
-  inputSchema: { block: z.string(), company: z.number() },
-}, async ({ block, company }) => {
+  description: "Do one of the client's common-step blocks (S-PO, S-IR …) by replaying its recording on this run's browser — no AI between the steps, seconds instead of minutes. Call it inside block_mark start / end. It answers JSON: ok true = the block is done (check its end state once); ok false = it stopped at a step — carry on by hand from there. `company`: the run's company. `values`: what the block works on, when the block lists values (po, qty, ir …) — e.g. {po:\"6600000753\", qty:5}; the answer's `out` has what it found or made (the new IR number …).",
+  inputSchema: { block: z.string(), company: z.number(), values: z.record(z.string(), z.union([z.string(), z.number()])).optional() },
+}, async ({ block, company, values }) => {
   const endpoint = process.env.SPINE_CDP;
   if (!endpoint) return text({ ok: false, error: "no browser endpoint for this run", next: `Do ${block} by hand.` });
   const { replayBlock } = await import(join(PROTO, "src/claude/recordings.ts"));
@@ -528,7 +535,32 @@ server.registerTool("fast_replay", {
       const out = await h(process.env.SPINE_RUN && "run" in input ? { ...input, run: process.env.SPINE_RUN } : input);
       return { text: (out?.content ?? []).map((c: any) => c.text ?? "").join("\n"), isError: !!out?.isError };
     },
-  });
+  }, values ?? {});
+  return text(r);
+});
+
+// ---- API PO maker (23 Dec 2026, Aanya: "yes build the api po maker") — poMaker.ts, values in agents/po-maker.json ----
+server.registerTool("make_po", {
+  description: "Make a test PO through the API in about 40 s instead of minutes on screen: draft → the client's header values → line(s) → the client's Submit and Release buttons (e.g. 'Submit PO (Test)', 'Release PO (Test)') → checks the vendor's copy got Offer / Inspection / Shipment Status (puts it right when Procol's sync missed it). Use it for the client's PO set-up block (S-PO) instead of the screen. Answers JSON: ok, po_number, uuid, status, steps; ok false says exactly where it stopped (a slow or hanging Procol is named as such). Only companies set up in agents/po-maker.json. Options: quantity, unit_price, lines (identical lines, default 1), qa_required ('Yes' / 'No'), up_to ('draft' | 'submitted' | 'released', default released).",
+  inputSchema: { company: z.number(), run: z.string(), quantity: z.number().optional(), unit_price: z.number().optional(), lines: z.number().optional(), qa_required: z.string().optional(), up_to: z.enum(["draft", "submitted", "released"]).optional() },
+}, async ({ company, run, quantity, unit_price, lines, qa_required, up_to }) => {
+  if (!approvedCompanies().has(company)) return fail(`company ${company} is not approved for changes`);
+  const { makePo, poCompany } = await import("./poMaker.ts");
+  if (!poCompany(company)) return fail(`no PO maker set-up for company ${company} (agents/po-maker.json) — make the PO on screen`);
+  baseline(run); // the run must have its baseline: the PO made here is then above it, so it is ours for later steps
+  const r = await makePo({ api: await buyer(company), q, enc: (n: number) => encodeProcolId(n), dec }, { company, quantity, unit_price, lines, upTo: up_to, header: qa_required ? { qa_required } : undefined });
+  log(run, "calls", { company_id: company, make_po: r.po_number ?? null, ok: r.ok, seconds: r.seconds, error: r.error ?? null });
+  return text(r);
+});
+server.registerTool("po_resync", {
+  description: "A released PO of this run whose vendor's copy shows blank Offer / Inspection / Shipment Status (the vendor sees no Create IR): sets those statuses again on the buyer's PO so Procol copies them to the vendor's copy. Only POs made in this run.",
+  inputSchema: { company: z.number(), run: z.string(), po_uuid: z.string() },
+}, async ({ company, run, po_uuid }) => {
+  const id = dec(po_uuid); if (!id) return fail("po_uuid does not decode");
+  if (!(id > Number(baseline(run).maxFx ?? Infinity))) return fail(`PO record ${id} was not made in this run`);
+  const { resyncVendorCopy } = await import("./poMaker.ts");
+  const r = await resyncVendorCopy({ api: await buyer(company), q, enc: (n: number) => encodeProcolId(n), dec }, company, po_uuid);
+  log(run, "calls", { company_id: company, po_resync: po_uuid, ok: r.ok });
   return text(r);
 });
 

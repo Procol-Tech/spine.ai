@@ -1,0 +1,78 @@
+{
+  "_note": "API PO maker (agents/procol-mcp/poMaker.ts), 23 Dec 2026 — Aanya: 'yes build the api po maker'. One entry per company. Header and line values by the field's key_attribute: option = the option's label (sent as its index), uuid = an id from a picker (vendor, payment terms, product), text = typed as is. submit / release = the company's automation buttons (fx_automations ids). resync = fields set again after release, once the vendor's copy is linked (Procol's 'Sync PO … Status to Vendor' runs before the copy is filled, so the copy stays blank otherwise — seen on 6600000739 and 6600000745).",
+  "companies": {
+    "47053": {
+      "name": "GMMCO (cpanel.ag-ri.in)",
+      "datasource": 1099,
+      "lineDatasource": 1100,
+      "lineParent": "purchase_order",
+      "header": {
+        "document_type": {
+          "option": "ZNCP"
+        },
+        "qa_required": {
+          "option": "Yes"
+        },
+        "vendor_code": {
+          "uuid": "cGNOWkRj",
+          "label": "10506216 Internal Procol vendor"
+        },
+        "purchase_group": {
+          "text": "N40"
+        },
+        "po_category": {
+          "option": "Non-Project PO"
+        },
+        "currency": {
+          "option": "INR"
+        },
+        "payment_terms": {
+          "uuid": "WFpncERO",
+          "label": "006- Before 15 in 2 months due net"
+        },
+        "incoterms": {
+          "option": "CFR-Costs and freight"
+        },
+        "net_order_value": {
+          "text": "0",
+          "label": "0 (the screen sends 0 with every save; a required field — Submit is refused without it)"
+        }
+      },
+      "line": {
+        "material_service": {
+          "uuid": "WmdkY2NrWA==",
+          "label": "Mobile Phone"
+        },
+        "quantity": {
+          "text": "10"
+        },
+        "unit_price": {
+          "text": "100"
+        }
+      },
+      "submit": {
+        "automation": 12617,
+        "label": "Submit PO (Test)",
+        "expect": {
+          "status": "2"
+        }
+      },
+      "release": {
+        "automation": 12598,
+        "label": "Release PO (Test)",
+        "expect": {
+          "status": "3"
+        }
+      },
+      "vendorCopy": {
+        "datasource": 1103,
+        "link": "hidden_po_buyer"
+      },
+      "resync": [
+        "offer_status",
+        "inspection_status",
+        "shipment_status"
+      ]
+    }
+  }
+}

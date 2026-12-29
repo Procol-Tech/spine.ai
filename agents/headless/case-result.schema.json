@@ -82,6 +82,36 @@
         }
       }
     },
+    "expected_checks": {
+      "type": "array",
+      "description": "One row per point of the case's Expected Result, in its own words: what it says, what the screen or record really showed, and met / not met / not checked. The Pass / Fail tag follows from these rows.",
+      "items": {
+        "type": "object",
+        "required": [
+          "expected",
+          "saw",
+          "result"
+        ],
+        "properties": {
+          "expected": {
+            "type": "string",
+            "description": "One point of the Expected Result, as the case words it."
+          },
+          "saw": {
+            "type": "string",
+            "description": "What the screen or the record really showed for it (empty when not checked)."
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "met",
+              "not met",
+              "not checked"
+            ]
+          }
+        }
+      }
+    },
     "bugs": {
       "type": "array",
       "items": {
@@ -146,7 +176,7 @@
     },
     "learned": {
       "type": "array",
-      "description": "For each of the client's common-step blocks you did (S-PO, S-IR \u2026), the fastest exact way that worked, so the next run does it with no look-ups: screen and menu path, every field and the value you used (codes, not names, where the dropdown searches by code), what to dismiss first, what to click to save/submit. One short line per action.",
+      "description": "For each of the client's common-step blocks you did (S-PO, S-IR …), the fastest exact way that worked, so the next run does it with no look-ups: screen and menu path, every field and the value you used (codes, not names, where the dropdown searches by code), what to dismiss first, what to click to save/submit. One short line per action.",
       "items": {
         "type": "object",
         "required": [

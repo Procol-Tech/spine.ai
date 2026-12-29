@@ -36,8 +36,9 @@ export default defineConfig({
     },
     {
       name: "api",
-      testIgnore: /.*\.setup\.ts/,
+      testIgnore: [/.*\.setup\.ts/, /recorded[\\/]/],
       dependencies: ["setup"],
     },
+    // tests/recorded (the API twin of the browser sheet runs) has its own config: playwright.recorded.config.ts
   ],
 });

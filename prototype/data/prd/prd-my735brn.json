@@ -1,0 +1,550 @@
+{
+  "id": "prd-my735brn",
+  "key": "prd-my735brn",
+  "name": "AMNS PRD - All Approvals",
+  "fileName": "AMNS PRD - All Approvals.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T09:39:20.147Z",
+  "updatedAt": "2026-12-28T09:39:20.147Z",
+  "chars": 5891,
+  "text": "AMNS PRD - All Approvals\n28 Dec 2026 · aanya\nThe optimized All Approvals screen loads in a few seconds for accounts with 1,000 or more\napprovals and otherwise returns the same results as the current version.\nList, tabs and filters\nID Requirement\nALA-01 The list shows 20 approvals per page, newest first.\nALA-02 Each approval appears and is counted once, however many approvers or steps\nit has. No approval is missing or repeated across pages.\nALA-03 Total and page counts match the current version. Zero approvals shows an\nempty list with no pages.\nALA-04 Out-of-range, zero, negative or non-numeric page values behave as in the\ncurrent version, without an error screen.\nALA-05 Tabs are Pending on me, Scheduled on me, Initiated by me, Escalated to me\nand All approvals.\nALA-06 Status filters are Pending, Completed, Rejected and Withdrawn, with a count\nshown for each. Counts follow the selected tab and filters.\nALA-07 Filters are approval type, initiator, approver, fund center, PR number, PR line\nnumber, date range and an Initiated by me option.\nALA-08 Filters, status, search and pagination work together. Available columns sort in\nboth directions.\nSearch\nApproval type Searchable by\nEvent, RFQ or auction Event title, reference number\nBid Title or reference of the linked event\nRFP or proposal Project title; RFX number, also without the dash\nor with a space in its place\n1 / 4\nApproval type Searchable by\nReorder “Reorder Request”; partial reference. The\ndisplayed title is “Reorder Request”.\nVendor onboarding: old, new and\namendment\n“<Vendor company> Onboarding”; partial\nreference\nIntake: request and workflow-step level Intake title, intake reference\nPurchase request “Purchase Request”; PR number, with or without\nspaces\nFlexi form response Form or datasource name, response title\nProduct creation “<Product name> || Product Creation”; partial\nreference\nUser creation “<Person name> || User Creation”; partial\nreference\nAny team-level workflow Team name; company-level workflows do not\nmatch\nID Requirement\nALA-09 Search covers all approvals, not only the current page, and shows matches\nfrom page 1.\nALA-10 No match shows an empty state with a total of 0. Very short or broad searches\nreturn correct totals and pagination.\nALA-11 Special characters, accented letters and emoji are treated literally and cause\nno error.\nALA-12 Approvals whose event, form or vendor company was deleted still load without\nerror.\nRow details\nID Requirement\nALA-13 Title, reference, type, team, workflow type, initiator, date, status, comment\ncount and My Status match the approval record. The team name still shows for\ndeactivated workflows.\n2 / 4\nID Requirement\nALA-14 Proposal rows show their own PR details, vendor names and scores on every\npage. This corrects the current version, where details on page 2 onwards are\nmissing or belong to another proposal.\nALA-15 Delegate names show correctly for one delegate, several delegates and a\ndelegate who has left.\nALA-16 Selecting a row opens the matching approval, including flexi form responses.\nALA-17 Average approval time shows for my approvals and company approvals, follows\nthe date range, and is empty without error when there is no data.\nApproval details and actions\nID Requirement\nALA-18 Details show workflow steps, approver sequence, current step, and history\nwith actor, action, timestamp and comments.\nALA-19 An assigned approver can approve or reject. Approval moves the workflow to\nthe next configured approver; rejection follows the configured rejection rule,\nand the initiator sees the result.\nALA-20 Where a comment or rejection reason is mandatory, the action is blocked with\na message until it is entered. Comments are saved to the history.\nALA-21 The initiator or an authorized user can withdraw an approval where permitted.\nCancelling the confirmation changes nothing.\nALA-22 After an action, the row moves to the right status, and totals and counts\nupdate. The result persists after refresh and sign-in.\nALA-23 An action is processed once despite double-clicks, retries or two open\nsessions. An approval already completed, rejected or withdrawn cannot be\nactioned again.\nALA-24 An active delegate can act, and history names the actual actor. Access ends\nwhen the delegation ends. Escalated approvals appear for the right user.\nALA-25 Configured recipients receive a notification with the correct reference and\nstatus after an action.\nALA-26 Authorized users can view and download attachments. Unavailable or invalid\nfiles show a clear error.\n3 / 4\nID Requirement\nALA-27 If the API or network fails during an action, the user sees an error, never a false\nsuccess.\nAccess, related screens and performance\nID Requirement\nALA-28 Super admin, Procol employee, process validator, normal buyer, team member,\nmanager and admin users each see only the approvals and actions they are\npermitted.\nALA-29 A user with several companies sees only the selected company’s approvals.\nALA-30 Opening or acting on another user’s approval by URL is restricted. Comments\nare visible only to permitted users.\nALA-31 Excel export, approvals report, flexi approvals screen, mobile app list and\ndelegate names on other modules match the current version.\nALA-32 The Completed tab and search return within a few seconds on an account with\n1,000 or more approvals (Q1).\nALA-33 Page 5 loads in about the same time as page 1, and a large account in about\nthe same time as a small one.\nALA-34 Three to five users can load the screen at once without timeouts.\nALA-35 If another user completes an approval while the list is open, rows may shift,\nbut no blank page or error occurs.\nALA-36 The list and details pages render correctly at supported resolutions, without\nuncaught console errors.\nOpen questions\nNo. Question\nQ1 What are the load-time targets in seconds for the list, search and details page? The\ncases say “a few seconds” or “agreed target”.\n4 / 4",
+  "module": "Approvals (All Approvals screen)",
+  "summary": "The PRD optimizes the All Approvals screen so it loads in a few seconds for accounts with 1,000 or more approvals, while returning the same results as the current version across the list, tabs, filters, search, row details, actions, access and related screens. It also fixes a defect in the current version: on page 2 onwards, proposal rows had missing PR details, vendor names and scores, or showed another proposal's.",
+  "features": [
+    {
+      "title": "List, tabs and filters",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "List, tabs and filters",
+          "text": "ALA-01: The list shows 20 approvals per page.",
+          "kind": "limit"
+        },
+        {
+          "id": "R2",
+          "feature": "List, tabs and filters",
+          "text": "ALA-01: The list is sorted newest first.",
+          "kind": "rule"
+        },
+        {
+          "id": "R3",
+          "feature": "List, tabs and filters",
+          "text": "ALA-02: Each approval appears and is counted once, however many approvers or steps it has.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R4",
+          "feature": "List, tabs and filters",
+          "text": "ALA-02: No approval is missing or repeated across pages.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R5",
+          "feature": "List, tabs and filters",
+          "text": "ALA-03: Total and page counts match the current version.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R6",
+          "feature": "List, tabs and filters",
+          "text": "ALA-03: Zero approvals shows an empty list with no pages.",
+          "kind": "rule"
+        },
+        {
+          "id": "R7",
+          "feature": "List, tabs and filters",
+          "text": "ALA-04: An out-of-range page value behaves as in the current version, without an error screen.",
+          "kind": "rule"
+        },
+        {
+          "id": "R8",
+          "feature": "List, tabs and filters",
+          "text": "ALA-04: A zero page value behaves as in the current version, without an error screen.",
+          "kind": "rule"
+        },
+        {
+          "id": "R9",
+          "feature": "List, tabs and filters",
+          "text": "ALA-04: A negative page value behaves as in the current version, without an error screen.",
+          "kind": "rule"
+        },
+        {
+          "id": "R10",
+          "feature": "List, tabs and filters",
+          "text": "ALA-04: A non-numeric page value behaves as in the current version, without an error screen.",
+          "kind": "rule"
+        },
+        {
+          "id": "R11",
+          "feature": "List, tabs and filters",
+          "text": "ALA-05: Tabs are Pending on me, Scheduled on me, Initiated by me, Escalated to me and All approvals.",
+          "kind": "surface"
+        },
+        {
+          "id": "R12",
+          "feature": "List, tabs and filters",
+          "text": "ALA-06: Status filters are Pending, Completed, Rejected and Withdrawn, with a count shown for each.",
+          "kind": "surface"
+        },
+        {
+          "id": "R13",
+          "feature": "List, tabs and filters",
+          "text": "ALA-06: Status counts follow the selected tab and filters.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R14",
+          "feature": "List, tabs and filters",
+          "text": "ALA-07: Filters are approval type, initiator, approver, fund center, PR number, PR line number, date range and an Initiated by me option.",
+          "kind": "field"
+        },
+        {
+          "id": "R15",
+          "feature": "List, tabs and filters",
+          "text": "ALA-08: Filters, status, search and pagination work together.",
+          "kind": "rule"
+        },
+        {
+          "id": "R16",
+          "feature": "List, tabs and filters",
+          "text": "ALA-08: Available columns sort in both directions.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Search",
+      "rules": [
+        {
+          "id": "R17",
+          "feature": "Search",
+          "text": "Event, RFQ or auction approvals are searchable by event title and reference number.",
+          "kind": "rule"
+        },
+        {
+          "id": "R18",
+          "feature": "Search",
+          "text": "Bid approvals are searchable by the title or reference of the linked event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R19",
+          "feature": "Search",
+          "text": "RFP or proposal approvals are searchable by project title and RFX number, including the RFX number without the dash or with a space in its place.",
+          "kind": "rule"
+        },
+        {
+          "id": "R20",
+          "feature": "Search",
+          "text": "Reorder approvals are searchable by \"Reorder Request\" and partial reference, and the displayed title is \"Reorder Request\".",
+          "kind": "rule"
+        },
+        {
+          "id": "R21",
+          "feature": "Search",
+          "text": "Vendor onboarding approvals (old, new and amendment) are searchable by \"<Vendor company> Onboarding\" and partial reference.",
+          "kind": "rule"
+        },
+        {
+          "id": "R22",
+          "feature": "Search",
+          "text": "Intake approvals (request and workflow-step level) are searchable by intake title and intake reference.",
+          "kind": "rule"
+        },
+        {
+          "id": "R23",
+          "feature": "Search",
+          "text": "Purchase request approvals are searchable by \"Purchase Request\" and PR number, with or without spaces.",
+          "kind": "rule"
+        },
+        {
+          "id": "R24",
+          "feature": "Search",
+          "text": "Flexi form response approvals are searchable by form or datasource name and response title.",
+          "kind": "rule"
+        },
+        {
+          "id": "R25",
+          "feature": "Search",
+          "text": "Product creation approvals are searchable by \"<Product name> || Product Creation\" and partial reference.",
+          "kind": "rule"
+        },
+        {
+          "id": "R26",
+          "feature": "Search",
+          "text": "User creation approvals are searchable by \"<Person name> || User Creation\" and partial reference.",
+          "kind": "rule"
+        },
+        {
+          "id": "R27",
+          "feature": "Search",
+          "text": "Any team-level workflow approval is searchable by team name, and company-level workflows do not match a team-name search.",
+          "kind": "rule"
+        },
+        {
+          "id": "R28",
+          "feature": "Search",
+          "text": "ALA-09: Search covers all approvals, not only the current page.",
+          "kind": "rule"
+        },
+        {
+          "id": "R29",
+          "feature": "Search",
+          "text": "ALA-09: Search shows matches from page 1.",
+          "kind": "rule"
+        },
+        {
+          "id": "R30",
+          "feature": "Search",
+          "text": "ALA-10: A search with no match shows an empty state with a total of 0.",
+          "kind": "rule"
+        },
+        {
+          "id": "R31",
+          "feature": "Search",
+          "text": "ALA-10: Very short or broad searches return correct totals and pagination.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R32",
+          "feature": "Search",
+          "text": "ALA-11: Special characters in search are treated literally and cause no error.",
+          "kind": "rule"
+        },
+        {
+          "id": "R33",
+          "feature": "Search",
+          "text": "ALA-11: Accented letters in search are treated literally and cause no error.",
+          "kind": "rule"
+        },
+        {
+          "id": "R34",
+          "feature": "Search",
+          "text": "ALA-11: Emoji in search are treated literally and cause no error.",
+          "kind": "rule"
+        },
+        {
+          "id": "R35",
+          "feature": "Search",
+          "text": "ALA-12: Approvals whose event was deleted still load without error.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R36",
+          "feature": "Search",
+          "text": "ALA-12: Approvals whose form was deleted still load without error.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R37",
+          "feature": "Search",
+          "text": "ALA-12: Approvals whose vendor company was deleted still load without error.",
+          "kind": "integrity"
+        }
+      ]
+    },
+    {
+      "title": "Row details",
+      "rules": [
+        {
+          "id": "R38",
+          "feature": "Row details",
+          "text": "ALA-13: Title, reference, type, team, workflow type, initiator, date, status, comment count and My Status match the approval record.",
+          "kind": "surface"
+        },
+        {
+          "id": "R39",
+          "feature": "Row details",
+          "text": "ALA-13: The team name still shows for deactivated workflows.",
+          "kind": "surface"
+        },
+        {
+          "id": "R40",
+          "feature": "Row details",
+          "text": "ALA-14: Proposal rows show their own PR details, vendor names and scores on every page, including page 2 onwards.",
+          "kind": "surface"
+        },
+        {
+          "id": "R41",
+          "feature": "Row details",
+          "text": "ALA-15: Delegate names show correctly for one delegate.",
+          "kind": "surface"
+        },
+        {
+          "id": "R42",
+          "feature": "Row details",
+          "text": "ALA-15: Delegate names show correctly for several delegates.",
+          "kind": "surface"
+        },
+        {
+          "id": "R43",
+          "feature": "Row details",
+          "text": "ALA-15: Delegate names show correctly for a delegate who has left.",
+          "kind": "surface"
+        },
+        {
+          "id": "R44",
+          "feature": "Row details",
+          "text": "ALA-16: Selecting a row opens the matching approval, including flexi form responses.",
+          "kind": "rule"
+        },
+        {
+          "id": "R45",
+          "feature": "Row details",
+          "text": "ALA-17: Average approval time shows for my approvals and company approvals and follows the date range.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R46",
+          "feature": "Row details",
+          "text": "ALA-17: Average approval time is empty without error when there is no data.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Approval details and actions",
+      "rules": [
+        {
+          "id": "R47",
+          "feature": "Approval details and actions",
+          "text": "ALA-18: Details show workflow steps, approver sequence, current step, and history with actor, action, timestamp and comments.",
+          "kind": "surface"
+        },
+        {
+          "id": "R48",
+          "feature": "Approval details and actions",
+          "text": "ALA-19: An assigned approver can approve or reject.",
+          "kind": "role"
+        },
+        {
+          "id": "R49",
+          "feature": "Approval details and actions",
+          "text": "ALA-19: Approval moves the workflow to the next configured approver.",
+          "kind": "flow"
+        },
+        {
+          "id": "R50",
+          "feature": "Approval details and actions",
+          "text": "ALA-19: Rejection follows the configured rejection rule.",
+          "kind": "flow"
+        },
+        {
+          "id": "R51",
+          "feature": "Approval details and actions",
+          "text": "ALA-19: The initiator sees the result of the approval or rejection.",
+          "kind": "rule"
+        },
+        {
+          "id": "R52",
+          "feature": "Approval details and actions",
+          "text": "ALA-20: Where a comment or rejection reason is mandatory, the action is blocked with a message until it is entered.",
+          "kind": "rule"
+        },
+        {
+          "id": "R53",
+          "feature": "Approval details and actions",
+          "text": "ALA-20: Comments are saved to the history.",
+          "kind": "rule"
+        },
+        {
+          "id": "R54",
+          "feature": "Approval details and actions",
+          "text": "ALA-21: The initiator or an authorized user can withdraw an approval where permitted.",
+          "kind": "role"
+        },
+        {
+          "id": "R55",
+          "feature": "Approval details and actions",
+          "text": "ALA-21: Cancelling the withdraw confirmation changes nothing.",
+          "kind": "rule"
+        },
+        {
+          "id": "R56",
+          "feature": "Approval details and actions",
+          "text": "ALA-22: After an action, the row moves to the right status, and totals and counts update.",
+          "kind": "calculation"
+        },
+        {
+          "id": "R57",
+          "feature": "Approval details and actions",
+          "text": "ALA-22: The result of an action persists after refresh and sign-in.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R58",
+          "feature": "Approval details and actions",
+          "text": "ALA-23: An action is processed once despite double-clicks.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R59",
+          "feature": "Approval details and actions",
+          "text": "ALA-23: An action is processed once despite retries.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R60",
+          "feature": "Approval details and actions",
+          "text": "ALA-23: An action is processed once despite two open sessions.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R61",
+          "feature": "Approval details and actions",
+          "text": "ALA-23: An approval already completed, rejected or withdrawn cannot be actioned again.",
+          "kind": "flow"
+        },
+        {
+          "id": "R62",
+          "feature": "Approval details and actions",
+          "text": "ALA-24: An active delegate can act, and history names the actual actor.",
+          "kind": "role"
+        },
+        {
+          "id": "R63",
+          "feature": "Approval details and actions",
+          "text": "ALA-24: Delegate access ends when the delegation ends.",
+          "kind": "role"
+        },
+        {
+          "id": "R64",
+          "feature": "Approval details and actions",
+          "text": "ALA-24: Escalated approvals appear for the right user.",
+          "kind": "rule"
+        },
+        {
+          "id": "R65",
+          "feature": "Approval details and actions",
+          "text": "ALA-25: Configured recipients receive a notification with the correct reference and status after an action.",
+          "kind": "rule"
+        },
+        {
+          "id": "R66",
+          "feature": "Approval details and actions",
+          "text": "ALA-26: Authorized users can view and download attachments.",
+          "kind": "role"
+        },
+        {
+          "id": "R67",
+          "feature": "Approval details and actions",
+          "text": "ALA-26: Unavailable or invalid files show a clear error.",
+          "kind": "rule"
+        },
+        {
+          "id": "R68",
+          "feature": "Approval details and actions",
+          "text": "ALA-27: If the API or network fails during an action, the user sees an error, never a false success.",
+          "kind": "rule"
+        }
+      ]
+    },
+    {
+      "title": "Access, related screens and performance",
+      "rules": [
+        {
+          "id": "R69",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-28: Super admin, Procol employee, process validator, normal buyer, team member, manager and admin users each see only the approvals and actions they are permitted.",
+          "kind": "role"
+        },
+        {
+          "id": "R70",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-29: A user with several companies sees only the selected company's approvals.",
+          "kind": "config"
+        },
+        {
+          "id": "R71",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-30: Opening or acting on another user's approval by URL is restricted.",
+          "kind": "role"
+        },
+        {
+          "id": "R72",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-30: Comments are visible only to permitted users.",
+          "kind": "role"
+        },
+        {
+          "id": "R73",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-31: Excel export, approvals report, flexi approvals screen, mobile app list and delegate names on other modules match the current version.",
+          "kind": "surface"
+        },
+        {
+          "id": "R74",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-32: The Completed tab and search return within a few seconds on an account with 1,000 or more approvals.",
+          "kind": "timing"
+        },
+        {
+          "id": "R75",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-33: Page 5 loads in about the same time as page 1.",
+          "kind": "timing"
+        },
+        {
+          "id": "R76",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-33: A large account loads in about the same time as a small one.",
+          "kind": "timing"
+        },
+        {
+          "id": "R77",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-34: Three to five users can load the screen at once without timeouts.",
+          "kind": "timing"
+        },
+        {
+          "id": "R78",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-35: If another user completes an approval while the list is open, no blank page or error occurs.",
+          "kind": "rule"
+        },
+        {
+          "id": "R79",
+          "feature": "Access, related screens and performance",
+          "text": "ALA-36: The list and details pages render correctly at supported resolutions, without uncaught console errors.",
+          "kind": "rule"
+        }
+      ]
+    }
+  ],
+  "known": [
+    "ALA-14: In the current version, proposal rows on page 2 onwards have missing PR details, vendor names and scores, or show another proposal's. The PRD fixes this, so these rows will differ from the current version where the PRD otherwise asks for identical results.",
+    "ALA-35: If another user completes an approval while the list is open, rows may shift. This is expected, as long as no blank page or error occurs."
+  ],
+  "openQuestions": [
+    "Q1 / ALA-32, ALA-33: What are the load-time targets in seconds for the list, search and details page? The document says only \"a few seconds\" or \"agreed target\", and \"about the same time\" in ALA-33 has no tolerance.",
+    "Q1: The question refers to \"the cases\", but the document has no numbered test cases. Where are those cases?",
+    "ALA-34: What counts as a timeout when three to five users load the screen at once? No threshold is given.",
+    "ALA-04: The expected behaviour for out-of-range, zero, negative or non-numeric page values is only \"as in the current version\". What does the current version do in each case?",
+    "ALA-20: The blocking message for a missing mandatory comment or rejection reason is not quoted. What is the exact text?",
+    "ALA-21: \"Where permitted\" and \"authorized user\" for withdrawal are not defined. Which roles and approval states allow withdrawal?",
+    "ALA-36: Which screen resolutions are supported?",
+    "The document gives no test accounts, companies or approval records, for example the 1,000+ approval account needed for ALA-32 and ALA-33. Which test data should be used?",
+    "ALA-31 (Access, related screens and performance): whether the export columns and format, the approvals report figures, the flexi approvals screen, the mobile app list and the delegate names are identical to the current version cannot be judged. The PRD gives no copy of the current version's outputs and no environment to compare against.",
+    "ALA-01 (List, tabs and filters): \"newest first\" does not say which date is sorted on (date initiated, last action or the date shown in the row). Without it, page order and cross-page order cannot be judged.",
+    "ALA-17 (Row details): average approval time does not define its start and end events, the date the range filters on, or its unit and rounding. The expected value cannot be worked out.",
+    "ALA-24 (Approval details and actions): after a delegation ends, may the former delegate still open the approval read-only? Once escalated, does the approval still appear for the original approver, and can the escalation recipient act? The ended-delegation and escalation cases cannot be judged.",
+    "TC-05.01 (Row fields match the approval, including a deactivated workflow's team): what is the exact wording of the My Status values is? it shows in the My Status column",
+    "TC-09.01 (Stale second session cannot act on an approval already actioned): what is the exact refusal message? shown on browser A's details page after its action is confirmed",
+    "TC-12.04 (Delegate names on another module match the approval's delegates): what is the exact display for a delegate who has left is? on the delegate names on the other module",
+    "TC-15.01 (End-to-end: two-step approval from pending to completed, all logins): what is the exact notification text? shows in each user's notifications panel"
+  ],
+  "readQuestions": [
+    "Q1 / ALA-32, ALA-33: What are the load-time targets in seconds for the list, search and details page? The document says only \"a few seconds\" or \"agreed target\", and \"about the same time\" in ALA-33 has no tolerance.",
+    "Q1: The question refers to \"the cases\", but the document has no numbered test cases. Where are those cases?",
+    "ALA-34: What counts as a timeout when three to five users load the screen at once? No threshold is given.",
+    "ALA-04: The expected behaviour for out-of-range, zero, negative or non-numeric page values is only \"as in the current version\". What does the current version do in each case?",
+    "ALA-20: The blocking message for a missing mandatory comment or rejection reason is not quoted. What is the exact text?",
+    "ALA-21: \"Where permitted\" and \"authorized user\" for withdrawal are not defined. Which roles and approval states allow withdrawal?",
+    "ALA-36: Which screen resolutions are supported?",
+    "The document gives no test accounts, companies or approval records, for example the 1,000+ approval account needed for ALA-32 and ALA-33. Which test data should be used?"
+  ],
+  "testData": [],
+  "prdCases": [],
+  "note": "1 case added for PRD cases or rules the first pass missed. Same checks for every variant: 2 added (total: \"Unusual page numbers in the address never show an error screen\"; page count: \"Unusual page numbers in the address never show an error screen\") — confirm they apply. Self-review changed 34 cases. 7 cases still outside the compact format: TC-01.02 (expected result longer than ~3 lines; 5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-02.02 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-02.03 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-09.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-14.01 (expected result longer than ~3 lines; 6 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-14.03 (7 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-15.01 (expected result longer than ~3 lines)."
+}

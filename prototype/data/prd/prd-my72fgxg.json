@@ -1,0 +1,397 @@
+{
+  "id": "prd-my72fgxg",
+  "key": "prd-my72fgxg",
+  "name": "AMNS PRD - Open Tender",
+  "fileName": "AMNS PRD - Open Tender.pdf",
+  "companyId": 47053,
+  "company": "GMMCO LIMITED",
+  "createdAt": "2026-12-28T09:19:13.780Z",
+  "updatedAt": "2026-12-28T09:19:13.780Z",
+  "chars": 3164,
+  "text": "AMNS PRD - Open Tender\n28 Dec 2026 · aanya\nA buyer can publish an event as an Open Tender so that every vendor associated with that\nbuyer sees it, without individual invitations. Q numbers point to the open questions at the\nend.\nBuyer\nID Requirement\nOPT-01 An Open Tender option is available during event creation, for RFP, RFQ and\nAuction events, whether created from a PR or directly.\nOPT-02 The buyer can create, save and publish an event with Open Tender enabled.\nThe setting is retained after publishing.\nOPT-03 The published event shows in the buyer’s event listing with the correct status.\nWho can see the event\nCase Visible in the vendor’s Open Tender tab\nVendor associated with the publishing buyer,\nnot individually invited\nYes\nVendor associated with several buyers Yes, events from all of those buyers\nVendor newly associated after publishing Yes, if eligibility uses the current association\n(Q1)\nVendor associated only with another buyer No\nVendor removed from the buyer No\nDeactivated vendor No; portal access is also blocked\nEvent published without Open Tender No\nDraft event No\nCancelled event No\nExpired event Not in the active list (Q2)\n1 / 3\nCase Visible in the vendor’s Open Tender tab\nEvent before its scheduled start Per the visibility setting; never actionable\nbefore the start time (Q3)\nBuyer account deactivated Per the deactivation policy (Q4)\nVendor Portal\nID Requirement\nOPT-04 The vendor portal has an Open Tender tab. Each eligible event appears once,\neven after repeated refreshes or when several events are published together.\nOPT-05 Event details match what the buyer configured and are the same for every\neligible vendor.\nOPT-06 Permitted buyer edits to name, description and schedule show on the vendor\nportal.\nOPT-07 New events appear in an already open session after the next refresh or data\nfetch.\nOPT-08 Search works on full and partial event names. No match shows an empty-state\nmessage, and clearing the search restores the list.\nOPT-09 Filters return only eligible events. The date column sorts in both directions.\nPagination or scroll loading neither skips nor repeats events.\nOPT-10 With no eligible events, the tab shows an empty state.\nOPT-11 Events with the same name from different buyers can be told apart by event\nID.\nOPT-12 The list recovers after a network interruption and stays responsive with 100 or\nmore events and several vendors viewing at once.\n2 / 3\nSecurity\nID Requirement\nOPT-13 An unauthorized vendor cannot open the event or its attachments through a\ndirect URL. Draft events are not reachable by URL.\nOPT-14 Eligible vendors can view and download permitted attachments.\nOPT-15 After logout or session expiry, event data is not accessible, including through\nthe browser Back button.\nOPT-16 A vendor never sees another buyer’s confidential data.\nOpen questions\nNo. Question\nQ1 Does eligibility follow the current vendor association, so a vendor added after\npublishing sees the event?\nQ2 Do expired events disappear or move to a history section?\nQ3 Is a scheduled event visible before its start time, or hidden until then?\nQ4 What happens to published events when the buyer account is deactivated?\n3 / 3",
+  "module": "Sourcing Events (RFP / RFQ / Auction) – Open Tender",
+  "summary": "Buyers can now publish an RFP, RFQ or Auction event as an Open Tender. Every vendor associated with that buyer then sees the event without an individual invitation. The vendor portal gets a new Open Tender tab with search, filters, sorting and pagination, and new security rules control direct URLs, attachments and access after a session ends.",
+  "features": [
+    {
+      "title": "Buyer",
+      "rules": [
+        {
+          "id": "R1",
+          "feature": "Buyer",
+          "text": "OPT-01: An Open Tender option is available during event creation for RFP events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R2",
+          "feature": "Buyer",
+          "text": "OPT-01: An Open Tender option is available during event creation for RFQ events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R3",
+          "feature": "Buyer",
+          "text": "OPT-01: An Open Tender option is available during event creation for Auction events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R4",
+          "feature": "Buyer",
+          "text": "OPT-01: The Open Tender option is available when the event is created from a PR.",
+          "kind": "rule"
+        },
+        {
+          "id": "R5",
+          "feature": "Buyer",
+          "text": "OPT-01: The Open Tender option is available when the event is created directly (not from a PR).",
+          "kind": "rule"
+        },
+        {
+          "id": "R6",
+          "feature": "Buyer",
+          "text": "OPT-02: The buyer can create an event with Open Tender enabled.",
+          "kind": "role"
+        },
+        {
+          "id": "R7",
+          "feature": "Buyer",
+          "text": "OPT-02: The buyer can save an event with Open Tender enabled.",
+          "kind": "role"
+        },
+        {
+          "id": "R8",
+          "feature": "Buyer",
+          "text": "OPT-02: The buyer can publish an event with Open Tender enabled.",
+          "kind": "role"
+        },
+        {
+          "id": "R9",
+          "feature": "Buyer",
+          "text": "OPT-02: The Open Tender setting is retained after publishing.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R10",
+          "feature": "Buyer",
+          "text": "OPT-03: The published Open Tender event shows in the buyer's event listing with the correct status.",
+          "kind": "surface"
+        }
+      ]
+    },
+    {
+      "title": "Who can see the event",
+      "rules": [
+        {
+          "id": "R11",
+          "feature": "Who can see the event",
+          "text": "A vendor associated with the publishing buyer but not individually invited sees the event in its Open Tender tab.",
+          "kind": "rule"
+        },
+        {
+          "id": "R12",
+          "feature": "Who can see the event",
+          "text": "A vendor associated with several buyers sees Open Tender events from all of those buyers.",
+          "kind": "rule"
+        },
+        {
+          "id": "R13",
+          "feature": "Who can see the event",
+          "text": "A vendor newly associated with the buyer after publishing sees the event, if eligibility uses the current association (Q1).",
+          "kind": "rule"
+        },
+        {
+          "id": "R14",
+          "feature": "Who can see the event",
+          "text": "A vendor associated only with another buyer does not see the event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R15",
+          "feature": "Who can see the event",
+          "text": "A vendor removed from the buyer does not see the event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R16",
+          "feature": "Who can see the event",
+          "text": "A deactivated vendor does not see the event.",
+          "kind": "rule"
+        },
+        {
+          "id": "R17",
+          "feature": "Who can see the event",
+          "text": "A deactivated vendor's portal access is blocked.",
+          "kind": "role"
+        },
+        {
+          "id": "R18",
+          "feature": "Who can see the event",
+          "text": "An event published without Open Tender does not appear in the vendor's Open Tender tab.",
+          "kind": "rule"
+        },
+        {
+          "id": "R19",
+          "feature": "Who can see the event",
+          "text": "A Draft event does not appear in the vendor's Open Tender tab.",
+          "kind": "rule"
+        },
+        {
+          "id": "R20",
+          "feature": "Who can see the event",
+          "text": "A Cancelled event does not appear in the vendor's Open Tender tab.",
+          "kind": "rule"
+        },
+        {
+          "id": "R21",
+          "feature": "Who can see the event",
+          "text": "An Expired event is not in the vendor's active Open Tender list (Q2).",
+          "kind": "rule"
+        },
+        {
+          "id": "R22",
+          "feature": "Who can see the event",
+          "text": "An event before its scheduled start is visible according to the visibility setting (Q3).",
+          "kind": "timing"
+        },
+        {
+          "id": "R23",
+          "feature": "Who can see the event",
+          "text": "An event is never actionable by the vendor before its scheduled start time.",
+          "kind": "timing"
+        }
+      ]
+    },
+    {
+      "title": "Vendor Portal",
+      "rules": [
+        {
+          "id": "R24",
+          "feature": "Vendor Portal",
+          "text": "OPT-04: The vendor portal has an Open Tender tab.",
+          "kind": "surface"
+        },
+        {
+          "id": "R25",
+          "feature": "Vendor Portal",
+          "text": "OPT-04: Each eligible event appears once in the Open Tender tab, even after repeated refreshes.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R26",
+          "feature": "Vendor Portal",
+          "text": "OPT-04: Each eligible event appears once in the Open Tender tab when several events are published together.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R27",
+          "feature": "Vendor Portal",
+          "text": "OPT-05: Event details on the vendor portal match what the buyer configured.",
+          "kind": "surface"
+        },
+        {
+          "id": "R28",
+          "feature": "Vendor Portal",
+          "text": "OPT-05: Event details are the same for every eligible vendor.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R29",
+          "feature": "Vendor Portal",
+          "text": "OPT-06: A permitted buyer edit to the event name shows on the vendor portal.",
+          "kind": "rule"
+        },
+        {
+          "id": "R30",
+          "feature": "Vendor Portal",
+          "text": "OPT-06: A permitted buyer edit to the event description shows on the vendor portal.",
+          "kind": "rule"
+        },
+        {
+          "id": "R31",
+          "feature": "Vendor Portal",
+          "text": "OPT-06: A permitted buyer edit to the event schedule shows on the vendor portal.",
+          "kind": "rule"
+        },
+        {
+          "id": "R32",
+          "feature": "Vendor Portal",
+          "text": "OPT-07: A newly published event appears in an already open vendor session after the next refresh or data fetch.",
+          "kind": "timing"
+        },
+        {
+          "id": "R33",
+          "feature": "Vendor Portal",
+          "text": "OPT-08: Search in the Open Tender tab finds events by full event name.",
+          "kind": "rule"
+        },
+        {
+          "id": "R34",
+          "feature": "Vendor Portal",
+          "text": "OPT-08: Search in the Open Tender tab finds events by partial event name.",
+          "kind": "rule"
+        },
+        {
+          "id": "R35",
+          "feature": "Vendor Portal",
+          "text": "OPT-08: A search with no match shows an empty-state message.",
+          "kind": "message"
+        },
+        {
+          "id": "R36",
+          "feature": "Vendor Portal",
+          "text": "OPT-08: Clearing the search restores the full list.",
+          "kind": "rule"
+        },
+        {
+          "id": "R37",
+          "feature": "Vendor Portal",
+          "text": "OPT-09: Filters in the Open Tender tab return only eligible events.",
+          "kind": "rule"
+        },
+        {
+          "id": "R38",
+          "feature": "Vendor Portal",
+          "text": "OPT-09: The date column sorts in ascending order.",
+          "kind": "rule"
+        },
+        {
+          "id": "R39",
+          "feature": "Vendor Portal",
+          "text": "OPT-09: The date column sorts in descending order.",
+          "kind": "rule"
+        },
+        {
+          "id": "R40",
+          "feature": "Vendor Portal",
+          "text": "OPT-09: Pagination or scroll loading does not skip events.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R41",
+          "feature": "Vendor Portal",
+          "text": "OPT-09: Pagination or scroll loading does not repeat events.",
+          "kind": "integrity"
+        },
+        {
+          "id": "R42",
+          "feature": "Vendor Portal",
+          "text": "OPT-10: With no eligible events, the Open Tender tab shows an empty state.",
+          "kind": "message"
+        },
+        {
+          "id": "R43",
+          "feature": "Vendor Portal",
+          "text": "OPT-11: Events with the same name from different buyers can be told apart by event ID.",
+          "kind": "surface"
+        },
+        {
+          "id": "R44",
+          "feature": "Vendor Portal",
+          "text": "OPT-12: The Open Tender list recovers after a network interruption.",
+          "kind": "rule"
+        },
+        {
+          "id": "R45",
+          "feature": "Vendor Portal",
+          "text": "OPT-12: The Open Tender list stays responsive with 100 or more events.",
+          "kind": "limit"
+        },
+        {
+          "id": "R46",
+          "feature": "Vendor Portal",
+          "text": "OPT-12: The Open Tender list stays responsive with several vendors viewing at once.",
+          "kind": "limit"
+        }
+      ]
+    },
+    {
+      "title": "Security",
+      "rules": [
+        {
+          "id": "R47",
+          "feature": "Security",
+          "text": "OPT-13: An unauthorized vendor cannot open the event through a direct URL.",
+          "kind": "role"
+        },
+        {
+          "id": "R48",
+          "feature": "Security",
+          "text": "OPT-13: An unauthorized vendor cannot open the event's attachments through a direct URL.",
+          "kind": "role"
+        },
+        {
+          "id": "R49",
+          "feature": "Security",
+          "text": "OPT-13: Draft events are not reachable by URL.",
+          "kind": "rule"
+        },
+        {
+          "id": "R50",
+          "feature": "Security",
+          "text": "OPT-14: Eligible vendors can view permitted attachments.",
+          "kind": "role"
+        },
+        {
+          "id": "R51",
+          "feature": "Security",
+          "text": "OPT-14: Eligible vendors can download permitted attachments.",
+          "kind": "role"
+        },
+        {
+          "id": "R52",
+          "feature": "Security",
+          "text": "OPT-15: After logout, event data is not accessible.",
+          "kind": "rule"
+        },
+        {
+          "id": "R53",
+          "feature": "Security",
+          "text": "OPT-15: After session expiry, event data is not accessible.",
+          "kind": "rule"
+        },
+        {
+          "id": "R54",
+          "feature": "Security",
+          "text": "OPT-15: After logout or session expiry, event data is not accessible through the browser Back button.",
+          "kind": "rule"
+        },
+        {
+          "id": "R55",
+          "feature": "Security",
+          "text": "OPT-16: A vendor never sees another buyer's confidential data.",
+          "kind": "integrity"
+        }
+      ]
+    }
+  ],
+  "known": [],
+  "openQuestions": [
+    "Q1 (Who can see the event): Does eligibility follow the current vendor association, so a vendor added after publishing sees the event?",
+    "Q2 (Who can see the event): Do expired events disappear, or move to a history section?",
+    "Q3 (Who can see the event): Is a scheduled event visible before its start time, or hidden until then? The 'visibility setting' the table refers to is not defined anywhere.",
+    "Q4 (Who can see the event): What happens to published Open Tender events when the buyer account is deactivated? The table only says 'Per the deactivation policy', and that policy is not described.",
+    "OPT-06: Which buyer edits are 'permitted' after publishing, and in which event states?",
+    "OPT-08 / OPT-10: The exact empty-state message text, for no search match and for no eligible events, is not given.",
+    "OPT-09: The filters available in the Open Tender tab are not listed, and whether the tab uses pagination or scroll loading is not decided.",
+    "OPT-12: No response-time threshold is given for 'stays responsive', and the number of concurrent vendors ('several') is not specified.",
+    "OPT-14: The document does not define which attachments are 'permitted' for eligible vendors.",
+    "OPT-16: The document does not define what counts as a buyer's 'confidential data'.",
+    "OPT-09: Which date does the Open Tender tab's date column show (start, end or published date)? The sort and page-break cases cannot be judged without it.",
+    "OPT-15: The vendor portal session timeout is not given. The session-expiry runs need its length, or an agreed shortened value on the test environment.",
+    "OPT-07 / R20: Does a cancellation reach an already open vendor session on the next refresh, the way a new event does, or only after signing in again? TC-05.02 assumes the next refresh."
+  ],
+  "readQuestions": [
+    "Q1 (Who can see the event): Does eligibility follow the current vendor association, so a vendor added after publishing sees the event?",
+    "Q2 (Who can see the event): Do expired events disappear, or move to a history section?",
+    "Q3 (Who can see the event): Is a scheduled event visible before its start time, or hidden until then? The 'visibility setting' the table refers to is not defined anywhere.",
+    "Q4 (Who can see the event): What happens to published Open Tender events when the buyer account is deactivated? The table only says 'Per the deactivation policy', and that policy is not described.",
+    "OPT-06: Which buyer edits are 'permitted' after publishing, and in which event states?",
+    "OPT-08 / OPT-10: The exact empty-state message text, for no search match and for no eligible events, is not given.",
+    "OPT-09: The filters available in the Open Tender tab are not listed, and whether the tab uses pagination or scroll loading is not decided.",
+    "OPT-12: No response-time threshold is given for 'stays responsive', and the number of concurrent vendors ('several') is not specified.",
+    "OPT-14: The document does not define which attachments are 'permitted' for eligible vendors.",
+    "OPT-16: The document does not define what counts as a buyer's 'confidential data'."
+  ],
+  "testData": [],
+  "prdCases": [],
+  "note": "1 case added for PRD cases or rules the first pass missed. Same checks for every variant: 1 added (one created directly): \"Invited vendor opens invite-only event; it is absent from Open Tender\") — confirm they apply. Self-review changed 20 cases. 2 cases still outside the compact format: TC-13.01 (5 checks in the expected result — keep one component's related checks, at most 4, so one failure points to one cause) · TC-15.01 (preconditions longer than one line; expected result longer than ~3 lines)."
+}

@@ -15,6 +15,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { forgotten } from "../brain/forgotten.js";
 
 const FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "step-corrections.jsonl");
 
@@ -34,7 +35,8 @@ export function corrections(): StepCorrection[] {
 
 /** what the agent is told before it plans: this case's own correction, and the client's last notes (newest first) */
 export function correctionWords(companyId: number, caseId: string): string {
-  const all = corrections().filter((c) => c.companyId === companyId);
+  const off = forgotten();
+  const all = corrections().filter((c) => c.companyId === companyId && !off.has(`corr-${c.at}`));
   if (!all.length) return "";
   const mine = [...all].reverse().find((c) => c.caseId === caseId);
   const notes = [...all].reverse().filter((c) => c.note && c.caseId !== caseId).slice(0, 8).map((c) => `- ${c.note} (on ${c.caseId})`);

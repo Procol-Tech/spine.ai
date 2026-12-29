@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="/runCases.css" />
     <link rel="stylesheet" href="/prd.css" />
     <link rel="stylesheet" href="/workflows.css" />
+    <link rel="stylesheet" href="/brain.css" />
     <link rel="stylesheet" href="/planCard.css" />
     <link rel="stylesheet" href="/agentControl.css" />
     <link rel="stylesheet" href="/session-guided.css" />
@@ -228,6 +229,8 @@
               <a class="nav-item" href="#/agents" data-view="agents" title="Agent runs"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"/></svg></span><span class="nav-label">Agent runs</span></a>
               <a class="nav-item" href="#/sheets" data-view="sheets" title="Test sheets"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"/></svg></span><span class="nav-label">Test sheets</span></a>
               <a class="nav-item" href="#/workflows" data-view="workflows" title="Client workflows → map → test cases → run"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span><span class="nav-label">Workflows</span></a>
+              <!-- The Brain (23 Dec): everything the tester taught and spine learned, per client (public/brain.js) -->
+              <a class="nav-item" href="#/brain" data-view="brain" title="Brain — what it learned"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-brain"/></svg></span><span class="nav-label">Brain</span></a>
               <!-- Product questions (30 Nov): the team confirms what Procol does, one tap at a time; spine reads the answers first -->
               <a class="nav-item" href="#/questions" data-view="questions" title="Product questions"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-book-open"/></svg></span><span class="nav-label">Product questions</span></a>
               <!-- The guided testing session lives on Home now (public/guide.js); its own page (#/s, session-guided.js) is retired. -->
@@ -1640,6 +1643,15 @@
           <div id="pq-root"></div>
         </section>
 
+        <!-- ── The Brain (public/brain.js, src/brain/brain.ts, 23 Dec 2026) ── -->
+        <section class="view" id="view-brain" data-view="brain">
+          <header class="view-head">
+            <h1>Brain</h1>
+            <p>Everything it has learned about testing this client — what you taught it, your corrections, and what it picked up on runs. Every case reads it first, so it gets better each day.</p>
+          </header>
+          <div class="view-body" id="brain-root"><div class="loading">Loading…</div></div>
+        </section>
+
         <!-- ── Client workflows (public/workflows.js, src/workflows/workflows.ts, 19 Dec 2026) ── -->
         <section class="view" id="view-workflows" data-view="workflows">
           <header class="view-head">
@@ -1730,7 +1742,9 @@
     <script src="/screens.js"></script>
     <script src="/singleCase.js"></script>
     <script src="/sheets.js"></script>
+    <script src="/apiFlows.js"></script><!-- API tests of a sheet (28 Dec): the card under "Run the whole sheet" -->
     <script src="/workflows.js"></script>
+    <script src="/brain.js"></script>
     <script src="/planCard.js"></script>
     <script src="/agentControl.js"></script>
     <script src="/agentRuns.js"></script>

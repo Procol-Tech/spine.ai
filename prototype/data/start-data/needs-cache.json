@@ -693,5 +693,738 @@
    "changes": false
   }
  ],
- "v2:CT-6:edb735212802": []
+ "v2:CT-6:edb735212802": [],
+ "v2:CT-8:f8e992c0c8ca": [],
+ "v2:CT-11:2742d833b535": [],
+ "v2:TYP-012:f6698ec7583a": [],
+ "v2:TYP-013:fe7755b1b6bb": [],
+ "v2:AM_001:10e96c88c4dc": [],
+ "v2:AM_002:90c6e196880d": [],
+ "v2:AM_003:a6b38198abbb": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "PO-1 must be a Released PO to amend and delete v2 draft",
+   "changes": true
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "PO-2 must be a Released PO to amend, submit v2 and reject",
+   "changes": true
+  }
+ ],
+ "v2:AM_004:4bc327178307": [],
+ "v2:AM_005:85e0a689c61d": [],
+ "v2:AM_007:74e9b8d6f4f3": [
+  {
+   "number": "ASN/2627/117",
+   "doc": "ASN",
+   "where": {
+    "Status": "Need Acknowledgement"
+   },
+   "why": "Case opens ASN/2627/117 and clicks Acknowledge on it",
+   "changes": true
+  },
+  {
+   "number": "6600000736",
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Superseded"
+   },
+   "why": "ASN/2627/117 is linked to superseded PO 6600000736",
+   "changes": false
+  }
+ ],
+ "v2:AM_008:da6e3bf99f70": [
+  {
+   "number": "6600000723",
+   "doc": "Purchase Order",
+   "where": {},
+   "why": "Case checks existing PO 6600000723 showing v2 and v3 active on vendor side",
+   "changes": false
+  }
+ ],
+ "v2:AM_009:8a919405adec": [],
+ "v2:AM_010:410ac97a783e": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Validation Failed"
+   },
+   "why": "Needs a PO with failed validation to amend into v2",
+   "changes": true
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Rejected"
+   },
+   "why": "Needs a PO rejected by approver to amend into v2",
+   "changes": true
+  }
+ ],
+ "v2:S1:117195fcd014": [],
+ "v2:S2:a30f9995e179": [],
+ "v2:S3:0d702da08ae5": [],
+ "v2:S4:074824c3aa64": [],
+ "v2:S5:ef302bceb4d1": [],
+ "v2:S6:d261e709cc70": [],
+ "v2:S7:8700b545026e": [],
+ "v2:PO-01:75a8f6396946": [],
+ "v2:PO-02:0ac250e26baf": [],
+ "v2:PO-03:aa65a56c5cad": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Validation Failed"
+   },
+   "why": "Case starts from a PO whose validation failed",
+   "changes": true
+  }
+ ],
+ "v2:PO-04:eb440276efa1": [],
+ "v2:PO-05:2715df502f7c": [],
+ "v2:PO-06:a1c5fd652633": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Approved"
+   },
+   "why": "Buyer must release an existing PO that isn't yet released",
+   "changes": true
+  }
+ ],
+ "v2:PO-07:4debdb284146": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Acknowledged PO with QA required (QA = Yes) for button check",
+   "changes": true
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Acknowledged PO with QA not required (QA = No)",
+   "changes": false
+  }
+ ],
+ "v2:PO-08:f100baf42e45": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Offer Status": "Open"
+   },
+   "why": "Vendor raises inspection requests against a released PO with nothing offered yet",
+   "changes": true
+  }
+ ],
+ "v2:PO-09:9237ac47fc61": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Inspection Status": "Open"
+   },
+   "why": "Case needs a PO with line 1 qty 10, not yet inspected",
+   "changes": true
+  }
+ ],
+ "v2:PO-10:42bd1fb11cb4": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Shipment Status": "Open"
+   },
+   "why": "Case opens the PO first; shipment status must be Open with no ASN yet",
+   "changes": false
+  }
+ ],
+ "v2:PO-11:de4e09ae28a9": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Inspection Status": "Fully Inspected"
+   },
+   "why": "PO must be released and fully inspected before vendor creates ASN",
+   "changes": true
+  }
+ ],
+ "v2:PO-12:e1bb58abc943": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Shipment Status": "Partially Shipped",
+    "Status": "Released"
+   },
+   "why": "Partly shipped PO to short close as buyer admin",
+   "changes": true
+  }
+ ],
+ "v2:PO-13:18fa8e710ae7": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Released PO never amended, to recreate from",
+   "changes": false
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Superseded"
+   },
+   "why": "Superseded PO (previously amended) to recreate from",
+   "changes": false
+  }
+ ],
+ "v2:PO-14:d760498277e9": [],
+ "v2:PO-15:85db32fe6332": [],
+ "v2:IR-01:b59ef1d695be": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "PO with QA required, 3 lines, acknowledged, for vendor to create IR",
+   "changes": false
+  }
+ ],
+ "v2:IR-02:3828dd1e4f34": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Offer Status": "Open"
+   },
+   "why": "Vendor raises inspection requests against line 1 (qty 10); no prior offers.",
+   "changes": true
+  }
+ ],
+ "v2:IR-06:56734391d036": [
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "Case opens a received IR to mark it reviewed",
+   "changes": true
+  }
+ ],
+ "v2:IR-07:f8a66f912866": [
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "Buyer reviews an existing IR with L1 Yes, L2 No lines",
+   "changes": true
+  }
+ ],
+ "v2:IR-08:065563434ddb": [
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Accepted"
+   },
+   "why": "IR with all lines Yes, Reviewed; vendor opens it to check no Create ASN",
+   "changes": false
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Rejected"
+   },
+   "why": "IR with one line No (waived) must show Create ASN and ASN takes only that line",
+   "changes": false
+  }
+ ],
+ "v2:IR-09:ae3f457b4b7e": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "PO with line L1 qty 10 is the base for both IRs",
+   "changes": false
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "IR A for 5 units against PO L1, to be inspected",
+   "changes": true
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "IR B for 5 units against PO L1, to be inspected",
+   "changes": true
+  }
+ ],
+ "v2:IR-10:db5c268a5e45": [
+  {
+   "doc": "Inspection Request",
+   "where": {},
+   "why": "Existing released IR with qty 6, in Received state, edited by buyer",
+   "changes": true
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {},
+   "why": "PO linked to the IR; its Offer Status is checked after the edit",
+   "changes": false
+  }
+ ],
+ "v2:IR-11:89c7379aaffc": [
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Under Review"
+   },
+   "why": "QAN is created from an IR that is in the reviewed state",
+   "changes": false
+  }
+ ],
+ "v2:IR-12:edb074a3edc5": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Inspection Status": "Open"
+   },
+   "why": "Open PO, line 1 qty 10 with QA required, ready for inspection request",
+   "changes": true
+  }
+ ],
+ "v2:QAN-01:b6e32d825ec3": [
+  {
+   "doc": "Inspection Request",
+   "where": {},
+   "why": "Reviewed IR supplies requested quantity and PO line item number.",
+   "changes": false
+  }
+ ],
+ "v2:QAN-02:81d8b289fc7c": [
+  {
+   "doc": "QAN",
+   "where": {},
+   "why": "Requested quantity 5; validate accepted, rejected, and rework quantities.",
+   "changes": true
+  }
+ ],
+ "v2:QAN-04:b641e041c1c9": [
+  {
+   "doc": "QAN",
+   "where": {},
+   "why": "Verify release is blocked until Inspected By and Remarks are filled.",
+   "changes": true
+  }
+ ],
+ "v2:QAN-05:48a980488247": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Inspection Status": "Open"
+   },
+   "why": "PO inspection status changes only when the QAN is released.",
+   "changes": true
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {},
+   "why": "IR with quantity 10 provides the basis for the QAN.",
+   "changes": false
+  }
+ ],
+ "v2:QAN-06:57697201843a": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Rework QAN Created": "No"
+   },
+   "why": "Release and acknowledge a QAN without rework.",
+   "changes": true
+  },
+  {
+   "doc": "QAN",
+   "where": {
+    "Rework QAN Created": "Yes"
+   },
+   "why": "Repeat release and acknowledgement with a QAN that has rework.",
+   "changes": true
+  }
+ ],
+ "v2:QAN-07:c8ea77eb03cc": [
+  {
+   "doc": "Purchase Order",
+   "where": {},
+   "why": "Provides ordered quantity for inspection and over-inspection validation.",
+   "changes": false
+  }
+ ],
+ "v2:QAN-08:a149d66d84d2": [
+  {
+   "number": "1",
+   "doc": "QAN",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Existing QAN has pending rework and becomes reworked.",
+   "changes": true
+  }
+ ],
+ "v2:QAN-09:1c19f935eda2": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "ASN uses accepted quantity 2 from acknowledged QAN requesting 5.",
+   "changes": false
+  }
+ ],
+ "v2:QAN-10:503e2e2ac6fb": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Acknowledged QAN with accepted quantity 10 supports multiple ASNs.",
+   "changes": false
+  },
+  {
+   "doc": "ASN",
+   "where": {
+    "Status": "Draft"
+   },
+   "why": "Delete a draft ASN and recheck Create ASN availability.",
+   "changes": true
+  }
+ ],
+ "v2:QAN-11:6e854261e91b": [
+  {
+   "doc": "QAN",
+   "where": {},
+   "why": "Has accepted quantity of 10; its status is checked.",
+   "changes": false
+  },
+  {
+   "doc": "ASN",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Acknowledged ASNs total the QAN accepted quantity of 10.",
+   "changes": false
+  }
+ ],
+ "v2:ASN-01:39f1368e2110": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "PO with QA not required, acknowledged, line qty 10, to create ASN from",
+   "changes": false
+  }
+ ],
+ "v2:ASN-02:e5c3cb7e08ed": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "ASN is created from an acknowledged QAN with 3 accepted, 2 rejected",
+   "changes": false
+  }
+ ],
+ "v2:ASN-03:97eac781ef6b": [
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Accepted"
+   },
+   "why": "Reviewed IR with L1 Yes, L2 No (waived) is the ASN source",
+   "changes": false
+  }
+ ],
+ "v2:ASN-04:ac16e4e54df8": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "All-rework QAN is the source for creating the ASN with qty 0",
+   "changes": false
+  }
+ ],
+ "v2:ASN-05:dfb100794ff0": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "PO with line L1 qty 10 must exist for ASNs",
+   "changes": true
+  },
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "QAN with 7 accepted quantity needed to ship against",
+   "changes": true
+  }
+ ],
+ "v2:ASN-06:ed9bf5917ec1": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Shipment Status": "Open"
+   },
+   "why": "Vendor creates ASN against a PO with nothing shipped yet",
+   "changes": true
+  }
+ ],
+ "v2:ASN-07:b74951e7e02e": [
+  {
+   "doc": "QAN",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Vendor creates the ASN from a QAN, and it must be available to create from",
+   "changes": false
+  }
+ ],
+ "v2:ASN-08:3e43d05d66fc": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "ASN is created against an existing released PO",
+   "changes": true
+  },
+  {
+   "doc": "ASN",
+   "where": {
+    "Status": "Draft"
+   },
+   "why": "Vendor releases an existing draft ASN before buyer acknowledges",
+   "changes": true
+  }
+ ],
+ "v2:ASN-09:1ceee0fde744": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released",
+    "Shipment Status": "Open"
+   },
+   "why": "Vendor needs a released PO with shippable quantity to create ASN",
+   "changes": false
+  }
+ ],
+ "v2:ASN-10:07c84475fee8": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "ASN must be raised against an open PO; shipment counting is checked on it",
+   "changes": false
+  }
+ ],
+ "v2:AM-01:5853f78dfe9b": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Draft"
+   },
+   "why": "Check Amend PO is hidden on a Draft PO",
+   "changes": false
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "In Approval"
+   },
+   "why": "Check Amend PO is hidden on an In Approval PO",
+   "changes": false
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Approved"
+   },
+   "why": "Check Amend PO is shown on an Approved PO",
+   "changes": false
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Check Amend PO is shown on a Released PO",
+   "changes": false
+  }
+ ],
+ "v2:AM-02:045670bdec24": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged",
+    "Approval Status": "Approval Completed"
+   },
+   "why": "Case starts with a released, acknowledged PO (L1, qty 10) to amend",
+   "changes": true
+  }
+ ],
+ "v2:AM-03:ddad2a536285": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Released PO needed to start an amendment (first scenario)",
+   "changes": true
+  },
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Second released PO to amend and reject v2 in approval",
+   "changes": true
+  }
+ ],
+ "v2:AM-04:4a10a9a4ed98": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged",
+    "Offer Status": "Partially Offered",
+    "Inspection Status": "Partially Inspected",
+    "Shipment Status": "Partially Shipped"
+   },
+   "why": "PO line qty 10 with IR 6, QAN accepted 6 and ASN 6 already done, to be amended",
+   "changes": true
+  }
+ ],
+ "v2:AM-05:ec7e03b1524c": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "PO with L1 qty 10, acknowledged, to be amended to 5",
+   "changes": true
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "Released IR of qty 8 against the PO line must exist",
+   "changes": false
+  }
+ ],
+ "v2:AM-06:a4209b722af2": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Released PO with 2 lines to be amended",
+   "changes": true
+  }
+ ],
+ "v2:AM-07:b54974364b50": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Acknowledged"
+   },
+   "why": "Released and acknowledged PO with QA = Yes, to be amended by buyer",
+   "changes": true
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Draft"
+   },
+   "why": "Vendor has a Draft IR that cannot be released during amendment",
+   "changes": false
+  },
+  {
+   "doc": "ASN",
+   "where": {
+    "Status": "Draft"
+   },
+   "why": "Vendor has a Draft ASN that cannot be released during amendment",
+   "changes": false
+  }
+ ],
+ "v2:AM-08:8496ebdf1e5e": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Buyer starts with a v1 PO to amend into v2 Released",
+   "changes": true
+  }
+ ],
+ "v2:AM-09:666f553baad6": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "Released PO with QA required = Yes, to be amended",
+   "changes": true
+  },
+  {
+   "doc": "Inspection Request",
+   "where": {
+    "Status": "Submitted"
+   },
+   "why": "Open vendor inspection request against the released PO",
+   "changes": true
+  }
+ ],
+ "v2:AM-10:6dedae91bbc7": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Validation Failed"
+   },
+   "why": "Case starts with a PO in Validation Failed to amend",
+   "changes": true
+  }
+ ],
+ "v2:AM-11:ce5c9efadd2b": [
+  {
+   "doc": "Purchase Order",
+   "where": {
+    "Status": "Released"
+   },
+   "why": "SAP-integrated released PO to amend quantity and validate",
+   "changes": true
+  }
+ ]
 }

@@ -42,6 +42,7 @@ import { spawn as spawnProc } from "node:child_process";
 import { waitMin, waitMs } from "./unattended.js";
 import { runSummary, tellTester } from "./watchdog.js";
 import { startData } from "./startData.js";
+import { hasPoMaker } from "./commonSteps.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RUNS = join(here, "..", "..", "data", "sheet-runs");
@@ -164,7 +165,7 @@ export function activeSheetRun(): string | null {
  * The run panel got pictures only over the SSE of the tab that pressed Run, so a reload or a second tab showed
  * nothing. /api/sheets/live hands these to any Test sheets page, which then draws both side by side.
  */
-export const sheetLive: { caseId: string; frame: string | null; side: string | null; sideLabel: string; sideState: string; at: number; sheet?: string; companyId?: number; written?: string[]; plan?: string[]; restarting?: boolean; planAt?: number; planEnd?: boolean } = { caseId: "", frame: null, side: null, sideLabel: "", sideState: "", at: 0 };
+export const sheetLive: { caseId: string; frame: string | null; side: string | null; sideLabel: string; sideState: string; at: number; sheet?: string; companyId?: number; written?: string[]; plan?: string[]; restarting?: boolean; planAt?: number; planEnd?: boolean; planDone?: number[] } = { caseId: "", frame: null, side: null, sideLabel: "", sideState: "", at: 0 };
 /** "Correct the steps" on the run screen (21 Dec 2026): stop the case running now and start it again with the corrected steps */
 let restartHook: ((caseId: string) => boolean) | null = null;
 export function restartLiveCase(caseId: string): boolean { return restartHook?.(caseId) ?? false; }
@@ -486,7 +487,7 @@ export async function runSheetCases(cases: SheetCase[], opts: { companyId: numbe
   // screen still sends pictures)
   let lastLife = Date.now();
   opts = { ...opts, emit: (e: SheetEvent) => {
-    if (e.type === "case-start") { liveCase = e.id; Object.assign(sheetLive, { plan: [], written: [], restarting: false, planAt: 0, planEnd: false }); }
+    if (e.type === "case-start") { liveCase = e.id; Object.assign(sheetLive, { plan: [], written: [], restarting: false, planAt: 0, planEnd: false, planDone: [] }); }
     if (e.type !== "frame" && e.type !== "spot") lastLife = Date.now();
     // the agent's pictures reach the shared live view too, so a run nobody's tab started (Continue, a restart) is watchable
     if (e.type === "frame" && e.frame && !(e as { pane?: string }).pane) {
@@ -666,7 +667,14 @@ export async function runSheetCases(cases: SheetCase[], opts: { companyId: numbe
         if (cc.layer === "ui" && !opts.doubles) {
           const sd = await startData(cc, opts.companyId, line).catch((e) => { line(`Start data could not be looked up (${String((e as Error).message).slice(0, 100)}); the case runs as written.`); return null; });
           if (sd?.note) cc = { ...cc, testData: [cc.testData, sd.note].filter((x) => x && String(x).trim()).join("\n") };
-          if (sd?.missing) needSetUp = sd.missing;
+          // 28 Dec (PO-11, PO-12 "why didnt run?"): a company the API PO maker covers (agents/po-maker.json) never
+          // skips a case for a missing PO — the agent makes one with make_po and takes it to the state on screen
+          const missingDocs = (sd?.found ?? []).filter((f) => f.understood && !f.records.length);
+          if (sd?.missing && hasPoMaker(opts.companyId) && missingDocs.every((f) => /purchase order|\bpo\b|inspection|qan|quality|asn|shipment|advance/i.test(f.need.doc))) {
+            const want = missingDocs.map((f) => `${f.need.doc}${Object.keys(f.need.where).length ? ` with ${Object.entries(f.need.where).map(([a, b]) => `${a} ${b}`).join(", ")}` : ""}`).join(" and ");
+            line(`Start data: no ${want} on this company — the case builds one first (make_po, then the screen steps that bring it there).`);
+            cc = { ...cc, testData: [cc.testData, `START STATE TO BUILD (none on the company): ${want}. Make a fresh PO with make_po (QA Required as the case needs), then take it to that state with the usual screen steps (vendor Acknowledge PO, IR, QAN, ASN — only as far as the state needs) BEFORE the case's own steps. These set-up steps are plan steps too: number them. Say in the result which PO stood in.`].filter((x) => x && String(x).trim()).join("\n") };
+          } else if (sd?.missing) needSetUp = sd.missing;
         }
         // A case that needs a company set up a certain way: its "Configs Needed" names the settings (else they are
         // looked up from the pre-condition's words); switch them for this case, switch them back.
@@ -697,14 +705,28 @@ export async function runSheetCases(cases: SheetCase[], opts: { companyId: numbe
         // live and narrates each step; otherwise the built-in runner (16 Dec 2026)
         const viaAgent = async (x: SheetCase): Promise<SheetRunCase> => {
           let a: Awaited<ReturnType<typeof runCaseWithAgent>>;
-          Object.assign(sheetLive, { caseId: x.id, sheet: x.sheet, companyId: opts.companyId, written: [...(x.steps ?? [])], plan: [], restarting: false, planAt: 0, planEnd: false });
+          // 28 Dec: the pictures of the case before (even another day's run) stayed up as this case's until its own first
+          // picture — and for good when none came (S1 showed 23 Dec's IR/2026/148): a new case starts with none
+          Object.assign(sheetLive, { caseId: x.id, sheet: x.sheet, companyId: opts.companyId, written: [...(x.steps ?? [])], plan: [], restarting: false, planAt: 0, planEnd: false, planDone: [], frame: null, side: null, sideLabel: "", sideState: "", at: Date.now() });
           // 22 Dec ("if i can see it on my platform then why another browser is opening here?"): the platform's live pane is
           // the view; a Chrome window on the Mac only when SPINE_AGENT_WINDOW=1, whatever "headed" the page sent
-          try { a = await runCaseWithAgent(x, { companyId: opts.companyId, visible: process.env.SPINE_AGENT_WINDOW === "1", browserKey, onPlan: (p) => { if (sheetLive.caseId === x.id) Object.assign(sheetLive, { plan: p, planAt: 0, planEnd: false }); }, onStep: (n, end) => { if (sheetLive.caseId === x.id) Object.assign(sheetLive, { planAt: n, planEnd: !!end }); } }, line, (f, pane) => opts.emit(pane ? { type: "frame", frame: f, pane: "side", label: "Vendor portal" } as any : { type: "frame", frame: f }), (s) => (stopChild = s)); }
+          try { a = await runCaseWithAgent(x, { companyId: opts.companyId, visible: process.env.SPINE_AGENT_WINDOW === "1", browserKey, onPlan: (p) => { if (sheetLive.caseId === x.id) Object.assign(sheetLive, { plan: p, planAt: 0, planEnd: false, planDone: [] }); }, onStep: (n, end) => { if (sheetLive.caseId === x.id) { const was = sheetLive.planAt ?? 0; const done = new Set(sheetLive.planDone ?? []); if (was && was !== n) done.add(was); if (end) done.add(n); Object.assign(sheetLive, { planAt: n, planEnd: !!end, planDone: [...done].sort((a, b) => a - b) }); } } }, line, (f, pane) => opts.emit(pane ? { type: "frame", frame: f, pane: "side", label: "Vendor portal" } as any : { type: "frame", frame: f }), (s) => (stopChild = s)); }
           catch (e) {
             // the agent's browser could not start: the built-in runner takes the case, so the run never stops on it
             line(`» The live browser could not start (${mask((e as Error).message).slice(0, 120)}), so this case runs on the built-in runner.`);
             return runUiWithRepair(x, caseOpts, line, (s) => (stopChild = s), (ev) => opts.emit(ev));
+          }
+          // 28 Dec: the Claude plan's 5-hour limit ("You've hit your 5-hour limit · resets 4pm") ended nine cases in a
+          // row with no verdict (QAN-01…07). Hit once: wait for the reset, then run this case again — never burn the rest
+          const lim = /hit your [\w -]*limit[^\n]*?resets\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(`${a.why ?? ""}`);
+          if (lim && !stopped && !(x as any).__limitRetry) {
+            const h = (Number(lim[1]) % 12) + (/pm/i.test(lim[3]) ? 12 : 0), t = new Date(); t.setHours(h, Number(lim[2] ?? 0), 0, 0);
+            if (t.getTime() <= Date.now()) t.setDate(t.getDate() + 1);
+            const until = Math.min(t.getTime() + 2 * 60_000, Date.now() + 5.5 * 3_600_000);
+            line(`» The Claude plan's limit was hit. Waiting until ${new Date(until).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}, when it resets, then running ${x.id} again.`);
+            opts.emit({ type: "line", line: `Waiting for the Claude limit to reset (${new Date(until).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })})` } as any);
+            while (!stopped && Date.now() < until) await new Promise((res) => setTimeout(res, 20_000));
+            if (!stopped) return viaAgent({ ...x, __limitRetry: true } as SheetCase);
           }
           const rr = base(x, a.status, a.why, a.ms);
           rr.steps = a.steps;

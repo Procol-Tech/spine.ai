@@ -77259,5 +77259,109 @@
     ],
     "firstSeen": "2026-12-21T11:33:08.168Z",
     "lastSeen": "2026-12-21T11:33:08.168Z"
+  },
+  {
+    "need": "PO released with 'Release PO (Test)' reaches vendor and can be acknowledged, but the vendor copy lacks Offer/Inspection/Shipment Status (Show More 13 vs 16) and has no Create IR button; need the 'Release PO and Send to Vendor (Test)' automation 12598 (or equivalent) runnable by the agent to populate the vendor copy so S-IR can start",
+    "askedBy": [
+      "CT-8"
+    ],
+    "firstSeen": "2026-12-23T07:28:53.764Z",
+    "lastSeen": "2026-12-23T07:28:53.764Z"
+  },
+  {
+    "need": "start state: PO In Approval (needs a PO approval workflow ending on a QA approver on 47053)",
+    "askedBy": [
+      "AM_001"
+    ],
+    "firstSeen": "2026-12-23T12:26:38.500Z",
+    "lastSeen": "2026-12-23T12:26:38.500Z"
+  },
+  {
+    "need": "start state: PO Closed (fully delivered/GRN chain) and PO Short Closed (Short Close menu item is disabled on Approved/Released/Acknowledged POs)",
+    "askedBy": [
+      "AM_001"
+    ],
+    "firstSeen": "2026-12-23T12:26:38.500Z",
+    "lastSeen": "2026-12-23T12:26:38.500Z"
+  },
+  {
+    "need": "start state: PO in Rejected / the 3 Validation statuses without clicking Send for Validation",
+    "askedBy": [
+      "AM_001"
+    ],
+    "firstSeen": "2026-12-23T12:26:38.500Z",
+    "lastSeen": "2026-12-23T12:26:38.500Z"
+  },
+  {
+    "need": "GMMCO (47053) has no PO approval step: Submit PO (Test) takes an amended Version 2 straight to Approved, so \"reject v2 in approval\" needs an approval workflow on POs (with a QA approver) or a reject path",
+    "askedBy": [
+      "AM_003"
+    ],
+    "firstSeen": "2026-12-23T12:36:54.807Z",
+    "lastSeen": "2026-12-23T12:36:54.807Z"
+  },
+  {
+    "need": "start state: a fresh 2-line Material PR on GMMCO (47053) — the only way in is Purchase Requisitions > Upload PRs (Excel); the Download Template link (GET /bulk_upload/template?job_type=purchase_request&sheet_type=material → S3 excel_url) does not save a file the agent can fill (no download event in the shared Chrome; vendor_bulk_sheet finds nothing)",
+    "askedBy": [
+      "PO-14"
+    ],
+    "firstSeen": "2026-12-28T09:20:51.229Z",
+    "lastSeen": "2026-12-28T09:20:51.229Z"
+  },
+  {
+    "need": "tool: a PR maker for flexi-PO companies (upload a filled PR sheet or POST the PR) so PR → Create Order (pr_to_po) cases can run",
+    "askedBy": [
+      "PO-14"
+    ],
+    "firstSeen": "2026-12-28T09:20:51.229Z",
+    "lastSeen": "2026-12-28T09:20:51.229Z"
+  },
+  {
+    "need": "case PO-14 is not in spine's sheet (spine_understand_case returned nothing)",
+    "askedBy": [
+      "PO-14"
+    ],
+    "firstSeen": "2026-12-28T09:20:51.229Z",
+    "lastSeen": "2026-12-28T09:20:51.229Z"
+  },
+  {
+    "need": "Buyer IR (Received) Qty for Inspection is read-only on screen (aria-readonly) — no screen path to edit IR line qty as buyer; spine has no understanding/route for IR-10",
+    "askedBy": [
+      "IR-10"
+    ],
+    "firstSeen": "2026-12-28T10:19:51.979Z",
+    "lastSeen": "2026-12-28T10:19:51.979Z"
+  },
+  {
+    "need": "GMMCO (47053) buyer ASN screen has no Reject action (only Acknowledge ASN, Audit Trails, Delete record); no 'Reject ASN' button automation exists for the tenant though the ASN Status list has 'Rejected'. Needs the Reject ASN button configured (or the PRD's way to reject) to run ASN-09.",
+    "askedBy": [
+      "ASN-09"
+    ],
+    "firstSeen": "2026-12-28T10:49:19.471Z",
+    "lastSeen": "2026-12-28T10:49:19.471Z"
+  },
+  {
+    "need": "GMMCO (47053) PO has no approval step (only Submit PO (Test), which skips approval, and Send for Validation, which the tester forbids) — 'reject v2 in approval' needs a PO approval workflow ending on a QA approver",
+    "askedBy": [
+      "AM-03"
+    ],
+    "firstSeen": "2026-12-28T11:10:18.874Z",
+    "lastSeen": "2026-12-28T11:10:18.874Z"
+  },
+  {
+    "need": "GMMCO (47053): a buyer with p2p_inspection_request update_record but WITHOUT p2p_qan create_record — both are granted to the same Purchase team roles (t-purchase#r-member/manager/admin) in team_permissions; no tool can add a team-permission override (allowed=false) for a QA team, so step 1's user cannot be made",
+    "askedBy": [
+      "IR-06"
+    ],
+    "firstSeen": "2026-12-28T11:54:53.837Z",
+    "lastSeen": "2026-12-28T11:54:53.837Z"
+  },
+  {
+    "need": "Step 'Delete a Draft ASN': GMMCO vendor portal shows no Delete on a Draft ASN (record page or ASN list); the ASN datasource defines only Release ASN / Acknowledge ASN",
+    "askedBy": [
+      "QAN-10"
+    ],
+    "firstSeen": "2026-12-28T13:47:29.493Z",
+    "lastSeen": "2026-12-28T13:47:29.493Z"
   }
 ]

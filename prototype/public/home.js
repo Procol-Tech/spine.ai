@@ -1019,7 +1019,7 @@
     caseRun = window.spineSingle.start({
       text, client: clientIdNow(), headed: mode !== "api", layer: mode === "api" ? "api" : "", dry: false,
       onState: (g) => {
-        box3.innerHTML = `<div class="home-case-head"><h2 class="mono-label">Test case</h2>${g.live ? `<span class="pill warn">${g.run ? "running" : g.und ? "starting the run" : g.case ? "understanding it" : "reading it"}</span><button type="button" class="btn" id="home-case-stop">Stop</button>` : `<button type="button" class="btn" id="home-case-close">Close</button>`}</div>${window.spineSingle.render(g)}`;
+        window.spineSingle.paintKeep(box3, `<div class="home-case-head"><h2 class="mono-label">Test case</h2>${g.live ? `<span class="pill warn">${g.run ? "running" : g.und ? "starting the run" : g.case ? "understanding it" : "reading it"}</span><button type="button" class="btn" id="home-case-stop">Stop</button>` : `<button type="button" class="btn" id="home-case-close">Close</button>`}</div>${window.spineSingle.render(g)}`);
         window.spineSingle.wire(box3, g);
         q$("#home-case-stop")?.addEventListener("click", async () => { await fetch("/api/sheets/stop", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null); });
         q$("#home-case-close")?.addEventListener("click", () => { box3.remove(); if (!mount.children.length) mount.hidden = true; });

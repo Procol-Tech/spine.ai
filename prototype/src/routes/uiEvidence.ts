@@ -4,8 +4,9 @@
  *
  *   GET /api/ui-evidence?path=<absolute path from a step's evidence.screenshot>
  *
- * Serves only .png / .jpg files inside procol-ui-tests/evidence/ (where observe.ts writes them);
- * anything else is refused, so the route cannot be used to read other files.
+ * Serves only .png / .jpg files inside procol-ui-tests/evidence/ (where observe.ts writes them) or
+ * prototype/data/evidence/ (where the Claude agent saves its pictures, e.g. a sheet run's case shots —
+ * 23 Dec 2026, Aanya: "why no photos???"); anything else is refused, so the route cannot read other files.
  */
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
@@ -14,6 +15,8 @@ import type { RouteHandler } from "./index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const EVIDENCE = resolve(join(here, "..", "..", "..", "procol-ui-tests", "evidence"));
+const AGENT_EVIDENCE = resolve(join(here, "..", "..", "data", "evidence"));
+const realRoot = (dir: string) => (existsSync(dir) ? realpathSync(dir) : dir);
 
 export const handle: RouteHandler = async (ctx) => {
   if (ctx.path !== "/api/ui-evidence") return false;
@@ -24,8 +27,8 @@ export const handle: RouteHandler = async (ctx) => {
   } catch {
     real = "";
   }
-  const root = existsSync(EVIDENCE) ? realpathSync(EVIDENCE) : EVIDENCE;
-  if (!real || !real.startsWith(root + sep) || !/(\.(png|jpe?g)|[\/\\](trace\.zip|video\.webm))$/i.test(real)) {
+  const inside = [EVIDENCE, AGENT_EVIDENCE].some((d) => real.startsWith(realRoot(d) + sep));
+  if (!real || !inside || !/(\.(png|jpe?g)|[\/\\](trace\.zip|video\.webm))$/i.test(real)) {
     ctx.res.writeHead(404, { "content-type": "text/plain" });
     ctx.res.end("no such evidence");
     return true;

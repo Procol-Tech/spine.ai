@@ -15,6 +15,13 @@ import { fileURLToPath } from "node:url";
 import { recordingFor } from "../claude/recordings.js";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "workflows", "common-steps");
+/** companies whose PO set-up is made by the API PO maker (agents/procol-mcp/poMaker.ts, 23 Dec 2026) */
+const PO_MAKER = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "agents", "po-maker.json");
+export function hasPoMaker(company: number): boolean {
+  try { return !!JSON.parse(readFileSync(PO_MAKER, "utf8")).companies?.[String(company)]; } catch { return false; }
+}
+/** the client's "make a PO" block — S-PO, or one whose title says it creates / releases a PO */
+const isPoBlock = (b: CommonBlock) => /^S-PO$/i.test(b.code) || /\b(create|make|raise)\b.*\bPO\b|\bPO\b.*\brelease/i.test(b.title);
 
 export interface CommonBlock { code: string; title: string; body: string[] }
 /** the fastest exact way a block was done (22 Dec: "it takes way too much time to make a single po … learn this") */
@@ -117,7 +124,13 @@ const FAST_RULE = `COMMON STEPS ARE SET-UP, DONE EVERY RUN — do them FAST. A b
 function blockText(company: number, b: CommonBlock): string {
   const fast = commonStepsFor(company)?.fast?.[b.code];
   const rec = recordingFor(company, b.code);
-  if (rec?.steps?.length) return `${b.code}: ${b.title}\n${b.body.map((l) => `  - ${l}`).join("\n")}\n  RECORDED (${rec.steps.length} steps, ${rec.source}${rec.lastReplay ? `; last replay ${rec.lastReplay.ok ? "worked" : `stopped at step ${rec.lastReplay.done + 1}`}` : ""}) — do it with: procol block_mark {block:"${b.code}", phase:"start"}, then procol fast_replay {block:"${b.code}", company:${company}}. ok → one snapshot to confirm, then block_mark end ok:true. Stopped → carry on by hand from the step it names, then block_mark end.${fast ? `\n  If you carry on by hand, the FAST WAY:\n${fast.lines.map((l) => `    · ${l}`).join("\n")}` : ""}`;
+  // 23 Dec 2026 (Aanya: "making a po … is the repeated task for every case"): the PO is made by API, ~40 s
+  if (isPoBlock(b) && hasPoMaker(company)) return `${b.code}: ${b.title}\n${b.body.map((l) => `  - ${l}`).join("\n")}\n  BY API — do NOT make this PO on the screen. Call procol make_po {company:${company}, run:<this run>} (add quantity / unit_price / qa_required / lines when the case gives other values). In about 40 s it makes the PO with this block's values, presses the client's Submit and Release buttons, and checks the vendor's copy has Offer / Inspection / Shipment Status. NO APPROVAL STEP FOR NOW (the tester, 23 Dec 2026): Submit PO (Test) then Release PO (Test), even when the case's words say "approve" — that word is not a step to do or to check. It does the BUYER's steps only: the block's vendor steps (open the PO, Acknowledge PO) are still done on the vendor portal${recordingFor(company, "S-ACK")?.steps?.length ? ` — by replay: procol fast_replay {block:"S-ACK", company:${company}, values:{po:<its po_number>}} (about 20 s: opens the vendor's PO by its number, Acknowledge PO, checks Create IR shows)` : ""}, then the checks. Use the po_number it returns for the rest of the case (open the PO on the screen only when the case checks something there). ok false → it says why: when Procol was slow, call it once more; then do the block on the screen${rec?.steps?.length ? " (procol fast_replay first)" : ""}. A PO made on the screen whose vendor copy shows blank statuses / no Create IR → procol po_resync {company:${company}, run, po_uuid}.`;
+  // 23 Dec 2026 ("yes build the replays"): a hand-made replay takes the case's values and says what it leaves out
+  const vals = Object.entries(rec?.params ?? {}).map(([k, p]) => `${k}: ${p.say}${p.default !== undefined && p.default !== "" ? ` (default ${p.default})` : p.default === "" ? " (optional)" : ""}`);
+  const replayCall = `procol fast_replay {block:"${b.code}", company:${company}${vals.length ? ", values:{…}" : ""}}`;
+  const handMade = rec?.params ? `${vals.length ? `\n  VALUES for the replay — ${vals.join("; ")}. Take them from the case (the PO this run made, the IR number the last replay answered in out.ir …).` : ""}${rec.note ? `\n  WHAT IT DOES: ${rec.note}` : ""}\n  Its answer's "out" holds what it found or made (${(rec.outputs ?? []).join(", ") || "—"}): use those numbers for the next steps. A refused step comes back ok:false with Procol's own words in "error" — when the case expects that refusal, that IS the check (screenshot it); otherwise carry on by hand from the step it names. When a case step tests this screen itself in another way (a different field, a check mid-form), do that step on screen.` : "";
+  if (rec?.steps?.length) return `${b.code}: ${b.title}\n${b.body.map((l) => `  - ${l}`).join("\n")}\n  RECORDED (${rec.steps.length} steps, ${rec.source}${rec.lastReplay ? `; last replay ${rec.lastReplay.ok ? "worked" : `stopped at step ${rec.lastReplay.done + 1}`}` : ""}) — do it with: procol block_mark {block:"${b.code}", phase:"start"}, then ${replayCall}.${handMade} ok → one snapshot to confirm, then block_mark end ok:true. Stopped → carry on by hand from the step it names, then block_mark end.${fast ? `\n  If you carry on by hand, the FAST WAY:\n${fast.lines.map((l) => `    · ${l}`).join("\n")}` : ""}`;
   return `${b.code}: ${b.title}\n${b.body.map((l) => `  - ${l}`).join("\n")}${fast ? `\n  FAST WAY (${fast.source === "tester" ? "from the tester" : `learned ${fast.at.slice(0, 10)}`}) — do exactly this:\n${fast.lines.map((l) => `    · ${l}`).join("\n")}` : ""}`;
 }
 

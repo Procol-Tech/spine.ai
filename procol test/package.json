@@ -13,7 +13,9 @@
     "report": "playwright show-report",
     "report:api": "open reports/api-report.html || xdg-open reports/api-report.html",
     "open:api": "open -a \"Google Chrome\" reports/api-report.html",
-    "test:company": "COMPANY_ID=10 playwright test"
+    "test:company": "COMPANY_ID=10 playwright test",
+    "test:flows": "playwright test -c playwright.recorded.config.ts",
+    "flows": "../prototype/node_modules/.bin/tsx scripts/flows.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.47.0",

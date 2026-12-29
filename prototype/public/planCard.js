@@ -8,7 +8,7 @@
 (() => {
   const q = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const P = { live: null, edit: false, draft: "", note: "", saving: false, msg: "", shape: "" };
+  const P = { live: null, edit: false, draft: "", note: "", saving: false, msg: "", shape: "", seen: new Set(), seenKey: "" };
 
   function box() {
     if (!location.hash.startsWith("#/sheets")) return null;
@@ -20,13 +20,22 @@
     return el;
   }
 
-  // 22 Dec ("keep ticking the steps u have done"): the agent starts each sentence with its plan step ("[3] …"),
-  // so steps before the one it is on are done; at the end, everything up to its last step is done
-  function ticked(plan, L) {
+  // 22 Dec ("keep ticking the steps u have done"): the agent starts each sentence with its plan step ("[3] …").
+  // 23 Dec ("noo, i see it on 1st step"): it does not always go in order (AM_001 did 4, then 1, 2, 7), so a step is
+  // done once the agent has been on it and moved on — the server's planDone when it sends one, else the steps this
+  // page saw it on — and the one it is on now spins; at the end every step it reported is done.
+  function doneSet(L) {
+    const done = new Set((L.planDone || []).map(Number));
+    for (const n of P.seen) done.add(n);
     const at = Number(L.planAt) || 0;
+    if (at && !L.planEnd) done.delete(at); else if (at) done.add(at);
+    return done;
+  }
+  function ticked(plan, L) {
+    const at = Number(L.planAt) || 0, done = doneSet(L);
     return `<ol class="plan-ticks">${plan.map((s, i) => {
       const n = i + 1;
-      const st = !at ? "" : n < at || (L.planEnd && n <= at) ? "done" : n === at && !L.planEnd ? "now" : "";
+      const st = done.has(n) ? "done" : n === at && !L.planEnd ? "now" : "";
       return `<li class="${st}">${st === "done" ? `<span class="plan-tick">✓</span>` : st === "now" ? `<span class="plan-spin"></span>` : ""}${esc(s)}</li>`;
     }).join("")}</ol>`;
   }
@@ -47,7 +56,7 @@
         <button class="plan-btn" id="plan-correct">Correct the steps</button></div>
       <div class="plan-cols">
         <div><h4>Steps in the sheet</h4>${written.length ? list(written) : `<p class="plan-sub">No written steps.</p>`}</div>
-        <div><h4>My plan${plan.length && L.planAt ? ` <span class="plan-count">${L.planEnd ? Math.min(L.planAt, plan.length) : Math.max(0, L.planAt - 1)} of ${plan.length} done</span>` : ""}</h4>${plan.length ? ticked(plan, L) : `<p class="plan-wait"><span class="plan-spin"></span>Writing the plan — it shows here before the first click.</p>`}</div>
+        <div><h4>My plan${plan.length && L.planAt ? ` <span class="plan-count">${[...doneSet(L)].filter((n) => n >= 1 && n <= plan.length).length} of ${plan.length} done</span>` : ""}</h4>${plan.length ? ticked(plan, L) : `<p class="plan-wait"><span class="plan-spin"></span>Writing the plan — it shows here before the first click.</p>`}</div>
       </div>${P.msg ? `<div class="plan-foot"><span class="plan-msg ok">${esc(P.msg)}</span></div>` : ""}`;
   }
 
@@ -95,7 +104,14 @@
     if (!L) return;
     // a new case started while the tester was not editing: forget the old one's message
     if (P.live && L.caseId !== P.live.caseId && !P.edit) P.msg = "";
-    if (!P.edit || (P.live && L.caseId === P.live.caseId)) P.live = { ...L, frame: undefined, side: undefined };
+    if (!P.edit || (P.live && L.caseId === P.live.caseId)) {
+      // steps the agent has been on, for this case and this plan (a corrected case gets a new plan: start afresh)
+      const key = JSON.stringify([L.runId, L.caseId, L.plan]);
+      if (key !== P.seenKey) { P.seenKey = key; P.seen = new Set(); }
+      const was = Number(P.live?.planAt) || 0, at = Number(L.planAt) || 0;
+      if (P.live && P.live.caseId === L.caseId && was && was !== at) P.seen.add(was);
+      P.live = { ...L, frame: undefined, side: undefined, planSeen: [...P.seen] };
+    }
     paint();
   }, 2000);
 })();

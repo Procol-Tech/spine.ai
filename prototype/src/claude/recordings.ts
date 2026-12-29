@@ -23,7 +23,22 @@ const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "w
 export type RecStep =
   | { kind: "browser"; tool: string; host: string; url: string; code: string; what?: string }
   | { kind: "tool"; tool: string; input: Record<string, unknown>; what?: string };
-export interface Recording { company: number; block: string; recordedAt: string; source: string; markId: number; steps: RecStep[]; replays?: number; lastReplay?: { at: string; ok: boolean; done: number; ms: number } }
+export interface Recording { company: number; block: string; recordedAt: string; source: string; markId: number; steps: RecStep[]; replays?: number; lastReplay?: { at: string; ok: boolean; done: number; ms: number };
+  /** hand-made (23 Dec 2026, GMMCO S-PO): a case's own recording never replaces it — the agent's by-position clicks
+   *  ("the 2nd dropdown") broke the replay at ZNCP / Vendor Code and every PO fell back to minutes of hand work */
+  locked?: boolean;
+  /** values the block needs (23 Dec 2026, "yes build the replays"): a hand-made replay works on the case's own records —
+   *  fast_replay {values:{po:"6600000753", qty:5}}. A value with no default must be given. The code reads them as V.po. */
+  params?: Record<string, { say: string; default?: string }>;
+  /** records found by their number before the first step: V[name] = the uuid of the newest record of datasource `ds`
+   *  whose title is `title` (with {{value}} filled in) — e.g. the vendor's copy of PO {{po}} */
+  lookups?: Array<{ name: string; ds: number; title: string }>;
+  /** what the replay does and does not do, shown to the agent beside the block */
+  note?: string;
+  /** the values the steps set (V.ir = "IR/2026/138"), handed back to the agent */
+  outputs?: string[];
+  /** helper code put before every browser step of a hand-made replay (find a column by its header, fill a cell …) */
+  prelude?: string }
 
 /** procol tools whose effect is part of a block (they change records); the rest only read */
 const REPLAYABLE = /(approve_own|run_script|procol_request|vendor_request)$/;
@@ -32,14 +47,21 @@ const LOOK_ONLY = /(snapshot|take_screenshot|console_messages|network_requests?|
 /** code that must never be saved or run again (sign-in tokens, storage) */
 const UNSAFE = /localStorage|sessionStorage|document\.cookie|addCookies|storageState|procol_access_token|require\(|process\.|child_process|import\(/;
 
+/** the test PDF a replay attaches where a form needs a document (Supporting Documents) */
+const TEST_DOC = join(DIR, "..", "..", "..", "fixtures", "test-docs", "Test-Supporting-Document.pdf");
 const file = (company: number, block: string) => join(DIR, `${company}-${block.toUpperCase().replace(/[^\w-]/g, "_")}.json`);
 
 export function recordingFor(company: number, block: string): Recording | null {
   try { const f = file(company, block); return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null; } catch { return null; }
 }
-export function saveRecording(r: Recording): void {
+/** Saves a recording; false when a locked (hand-made) one is kept instead. The replay's own count (replays,
+ *  lastReplay) is always saved — that is the same recording. */
+export function saveRecording(r: Recording): boolean {
+  const old = recordingFor(r.company, r.block);
+  if (old?.locked && r !== old && r.source !== old.source) return false;
   mkdirSync(DIR, { recursive: true });
   writeFileSync(file(r.company, r.block), JSON.stringify(r, null, 1));
+  return true;
 }
 
 const textOf = (c: unknown): string => typeof c === "string" ? c : Array.isArray(c) ? c.map((x: any) => (typeof x?.text === "string" ? x.text : "")).join("\n") : "";
@@ -123,14 +145,43 @@ export interface ReplayDeps {
   /** a file that, while it exists, pauses the replay (Take control) */
   holdFile?: string;
 }
-export interface ReplayResult { ok: boolean; block: string; done: number; total: number; ms: number; stoppedAt?: string; error?: string; made?: Record<string, string>; pages?: string[]; next: string }
+/** steps that close something that may not be there next time — skipped when they fail */
+const OPTIONAL = /got it|cookie|accept all|dismiss|skip tour|close (the )?(banner|tour|pop-?up)|no thanks|maybe later/i;
+export interface ReplayResult { ok: boolean; block: string; done: number; total: number; ms: number; stoppedAt?: string; error?: string; made?: Record<string, string>; pages?: string[]; next: string;
+  /** the values the replay found or set (outputs: the new IR number …) */
+  out?: Record<string, string> }
+
+/** The values a replay runs with: the case's, then the defaults; a missing one is named (23 Dec 2026). */
+export function replayValues(rec: Pick<Recording, "params">, given: Record<string, unknown> = {}): { V: Record<string, string>; missing: string[] } {
+  const V: Record<string, string> = {};
+  const missing: string[] = [];
+  for (const [k, p] of Object.entries(rec.params ?? {})) {
+    const v = given[k];
+    if (v !== undefined && v !== null && String(v).trim() !== "") V[k] = String(v).trim();
+    else if (p.default !== undefined) V[k] = p.default;
+    else missing.push(`${k} (${p.say})`);
+  }
+  for (const [k, v] of Object.entries(given)) if (!(k in V) && v !== undefined && v !== null) V[k] = String(v);
+  return { V, missing };
+}
+const fill = (s: string, V: Record<string, string>) => s.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in V ? V[k] : m));
 
 /** Replays a block. Never throws: a failure is a result that says where to carry on by hand. */
-export async function replayBlock(company: number, block: string, d: ReplayDeps): Promise<ReplayResult> {
+export async function replayBlock(company: number, block: string, d: ReplayDeps, given: Record<string, unknown> = {}): Promise<ReplayResult> {
   const t0 = Date.now();
   const rec = recordingFor(company, block);
   const B = block.toUpperCase();
   if (!rec?.steps?.length) return { ok: false, block: B, done: 0, total: 0, ms: 0, error: "no recording yet", next: `Do ${B} by hand (inside block_mark start / end) — it is recorded for next time.` };
+  // the case's values, and the records they name (23 Dec 2026)
+  const { V, missing: lacking } = replayValues(rec, given);
+  V.test_doc ??= TEST_DOC;
+  if (lacking.length) return { ok: false, block: B, done: 0, total: rec.steps.length, ms: 0, error: `values missing: ${lacking.join("; ")}`, next: `Call fast_replay for ${B} again with values {${lacking.map((x) => x.split(" ")[0]).join(", ")}}.` };
+  for (const l of rec.lookups ?? []) {
+    const title = fill(l.title, V);
+    const row = (await d.q(`select max(id) m from fx_responses where fx_datasource_id = $1 and title = $2`, [l.ds, title]))[0];
+    if (!row?.m) return { ok: false, block: B, done: 0, total: rec.steps.length, ms: Date.now() - t0, error: `no record "${title}" (${l.name}) in Procol`, next: `Check the number, then call fast_replay for ${B} again — or do it by hand.` };
+    V[l.name] = d.enc(Number(row.m));
+  }
 
   // the records the recording made, and how to find this replay's own ones
   const startMax = Number((await d.q(`select max(id) m from fx_responses`))[0]?.m ?? 0);
@@ -179,7 +230,7 @@ export async function replayBlock(company: number, block: string, d: ReplayDeps)
   };
   let done = 0;
   const finish = (r: Omit<ReplayResult, "block" | "done" | "total" | "ms" | "made">): ReplayResult => {
-    const res = { ...r, block: B, done, total: rec.steps.length, ms: Date.now() - t0, made: Object.fromEntries(resolved) };
+    const res = { ...r, block: B, done, total: rec.steps.length, ms: Date.now() - t0, made: Object.fromEntries(resolved), ...(rec.params || rec.outputs ? { out: Object.fromEntries(Object.entries(V).filter(([k]) => !(rec.lookups ?? []).some((l) => l.name === k))) } : {}) };
     rec.replays = (rec.replays ?? 0) + 1;
     rec.lastReplay = { at: new Date().toISOString(), ok: res.ok, done, ms: res.ms };
     try { saveRecording(rec); } catch { /* the result still goes back */ }
@@ -192,16 +243,21 @@ export async function replayBlock(company: number, block: string, d: ReplayDeps)
       if (step.kind === "browser") {
         const r = await resolve(`${step.code}`);
         if (r.missing) return finish({ ok: false, stoppedAt: label, error: `this step needs a record the replay has not made yet (it was ${r.missing})`, next: `Carry on ${B} by hand from step ${done + 1}: ${label}` });
-        if (UNSAFE.test(r.s)) { done++; continue; }
+        if (UNSAFE.test(r.s) || UNSAFE.test(rec.prelude ?? "")) { done++; continue; }
         const page = await pageFor(step.host);
         page.setDefaultTimeout(15_000);
         try {
-          await new AsyncFn("page", r.s)(page);
+          await new AsyncFn("page", "V", `${rec.prelude ?? ""}\n${r.s}`)(page, V);
         } catch (e) {
+          // 23 Dec (CT-8): a banner the recording dismissed (cookie "Got it", a tour, a pop-up) is not there on the next
+          // run — that step is optional, so the replay goes on instead of stopping at step 2
+          if (OPTIONAL.test(`${label}\n${r.s}`)) { done++; continue; }
           return finish({ ok: false, stoppedAt: label, error: (e as Error).message.split("\n")[0].slice(0, 300), next: `Take a browser_snapshot and carry on ${B} by hand from step ${done + 1}: ${label}` });
         }
         await page.waitForLoadState("domcontentloaded", { timeout: 10_000 }).catch(() => {});
         await page.waitForTimeout(350);
+        // a replay on a signed-out page clicks into the login screen and times out — say so plainly
+        if (/\/(login|signin|sign-in|auth)\b/i.test(page.url())) return finish({ ok: false, stoppedAt: label, error: "the browser is not signed in (the login page is showing)", next: `Sign the browser in (procol browser_signin + the browser's set-storage-state), then call fast_replay for ${B} again` });
       } else {
         const r = await resolve(JSON.stringify(step.input));
         if (r.missing) return finish({ ok: false, stoppedAt: label, error: `this step needs a record the replay has not made yet (it was ${r.missing})`, next: `Carry on ${B} by hand from step ${done + 1}: ${label}` });
