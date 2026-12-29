@@ -5,6 +5,8 @@
  *   GET /api/flow/vendors?c=<company>&pr=<id> the real vendors mapped to that PR's products (QA vendors left out)
  *   GET /api/flow/vendors?c=<company>         no PR: the client's real vendors someone can sign in as
  *
+ * A company on its own site (config/tokenClients.ts) is read from its own database (dbUrlVar), not UAT's (29 Dec).
+ *
  * Every vendor carries canSignIn — an active user linked to that vendor company, the same rule as procol-ui-tests'
  * vendorLogins — because only those can bid in a run (Aanya, 15 Dec: "now i want real vendors not qa vendors").
  *
@@ -13,16 +15,66 @@
  * Procol's own rule (common_controller_helper#get_all_audience_for_product): an active vendor of the client whose
  * active team covers the product's category or one of its parents. Read from Procol's database, SELECT only.
  */
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { RouteHandler } from "./index.js";
 import { PROCOL_TEST } from "../executor.js";
+import { tokenClient } from "../../config/tokenClients.js";
 
 /** at most this many real vendors per flow */
 export const MAX_REAL_VENDORS = 5;
 export const FLOW_SHEET = "your-own-flows";
 
-const db = async () => (await import(pathToFileURL(join(PROCOL_TEST, "src", "db", "pool.ts")).href)).query as (sql: string, p?: unknown[]) => Promise<any[]>;
+type Query = (sql: string, p?: unknown[]) => Promise<any[]>;
+const uatDb = async () => (await import(pathToFileURL(join(PROCOL_TEST, "src", "db", "pool.ts")).href)).query as Query;
+
+/** A reason that is the set-up's, not the network's: said as it is, never as "is the VPN on?". */
+export class FlowDbSetup extends Error {}
+/** The words a failed list read shows in the form (and on a saved flow). */
+export const flowDbWhy = (e: unknown) =>
+  e instanceof FlowDbSetup ? e.message : `Procol's database did not answer (${String((e as Error)?.message ?? e).slice(0, 120)}). Is the VPN on?`;
+
+const PROTOTYPE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+function envValue(name: string, files: string[]): string | undefined {
+  if (process.env[name]?.trim()) return process.env[name]!.trim();
+  for (const f of [...files, ".env"]) {
+    const file = resolve(PROTOTYPE, f);
+    if (!existsSync(file)) continue;
+    const v = readFileSync(file, "utf8").match(new RegExp(`^${name}=(.+)$`, "m"))?.[1]?.trim().replace(/^(["'])(.*)\1$/, "$2");
+    if (v) return v;
+  }
+  return undefined;
+}
+
+const ownPools = new Map<string, Query>();
+/**
+ * Where a company's PRs and vendors are read from (29 Dec): a UAT company → the UAT database; a company on its own
+ * site (config/tokenClients.ts) → that site's own database, named by its dbUrlVar — never the UAT one, which only
+ * ever answered "no PRs, no vendors" for it. Read-only: every connection is opened with read-only transactions.
+ */
+async function dbFor(companyId: number): Promise<{ query: Query; id: number }> {
+  const tc = tokenClient(companyId);
+  if (!tc) return { query: await uatDb(), id: companyId };
+  if (!tc.dbUrlVar)
+    throw new FlowDbSetup(`${tc.name} runs on its own site, so its purchase requests and vendors are not in the UAT database. Give spine.ai a read-only address for ${tc.name}'s database: put it in the .env under a name (for example ${tc.tokenVar.replace(/_?(ACCESS_)?TOKEN$/i, "")}_DATABASE_URL) and set dbUrlVar to that name on ${tc.name} in config/tokenClients.ts.`);
+  const url = envValue(tc.dbUrlVar, tc.tokenFiles);
+  if (!url) throw new FlowDbSetup(`${tc.dbUrlVar} is not in the .env yet. Put ${tc.name}'s read-only database address there under that name, then open this again.`);
+  const id = tc.dbCompanyId ?? (tc.id >= 900000 ? 0 : tc.id);
+  if (!id) throw new FlowDbSetup(`${tc.name}'s company number inside its own database is not known: set dbCompanyId on ${tc.name} in config/tokenClients.ts.`);
+  let query = ownPools.get(url);
+  if (!query) {
+    const pg = (await import("pg")).default;
+    const pool = new pg.Pool({
+      connectionString: url, ssl: /sslmode=disable|@(localhost|127\.0\.0\.1)\b/.test(url) ? false : { rejectUnauthorized: false },
+      options: "-c default_transaction_read_only=on", statement_timeout: 20_000, connectionTimeoutMillis: 10_000, query_timeout: 30_000, max: 2, idleTimeoutMillis: 30_000,
+    });
+    pool.on("error", (e) => console.warn(`[flow-db] ${tc.name}: idle connection dropped: ${e.message}`));
+    query = async (sql, p = []) => (await pool.query(sql, p as any[])).rows;
+    ownPools.set(url, query);
+  }
+  return { query, id };
+}
 
 const OPEN_LINE = `i.status = 1 and i.product_id is not null
   and (i.quantity_requested - coalesce(i.quantity_closed, 0) - coalesce(i.quantity_in_progress, 0)) > 0`;
@@ -35,7 +87,7 @@ const SIGNS_IN = (v: string) => `exists (select 1 from user_company_mappings m j
                     where m.company_id = ${v}.id and m.status = 1)`;
 
 export async function openPrsForFlows(companyId: number, limit = 20): Promise<FlowPr[]> {
-  const query = await db();
+  const { query, id } = await dbFor(companyId);
   const rows = await query(
     `with prs as (
        select pr.id, coalesce(pr.data->>'prNo', pr.id::text) pr_no, to_char(pr.created_at, 'YYYY-MM-DD') created_on,
@@ -59,13 +111,13 @@ export async function openPrsForFlows(companyId: number, limit = 20): Promise<Fl
                       join companies v on v.id = t.company_id and v.status = 1 and v.name not like 'QA\\_Platform Vendor %'
                      where t.status = 1 and t.product_category_ids && prs.cats and ${SIGNS_IN("v")}) bidders
        from prs`,
-    [companyId, limit],
+    [id, limit],
   );
   return rows.map((r) => ({ id: Number(r.id), prNo: String(r.pr_no), createdOn: String(r.created_on), openLines: Number(r.open_lines), products: (r.products ?? []).filter(Boolean), mapped: Number(r.mapped), bidders: Number(r.bidders) }));
 }
 
 export async function mappedVendorsForPr(companyId: number, prId: number): Promise<MappedVendor[]> {
-  const query = await db();
+  const { query, id } = await dbFor(companyId);
   const rows = await query(
     `with cats as (
        select distinct c
@@ -81,21 +133,21 @@ export async function mappedVendorsForPr(companyId: number, prId: number): Promi
        join companies v on v.id = t.company_id and v.status = 1 and v.name not like 'QA\\_Platform Vendor %'
       where t.status = 1 and t.product_category_ids && (select array_agg(c) from cats)
       order by can_sign_in desc, v.name`,
-    [companyId, prId],
+    [id, prId],
   );
   return rows.map((r) => ({ name: String(r.name ?? "").trim(), code: r.code ? String(r.code) : null, canSignIn: !!r.can_sign_in })).filter((v) => v.name);
 }
 
 /** No PR chosen (any open PR, or a new event): the client's real vendors someone can sign in as, newest link first. */
 export async function vendorsWithLogin(companyId: number, limit = 40): Promise<MappedVendor[]> {
-  const query = await db();
+  const { query, id } = await dbFor(companyId);
   const rows = await query(
     `select v.name, max(b.vendor_code) code
        from buyer_seller_company_mappings b
        join companies v on v.id = b.dealing_with_company_id and v.status = 1 and v.name not like 'QA\\_Platform Vendor %'
       where b.client_company_id = $1 and b.status = 1 and ${SIGNS_IN("v")}
       group by v.id, v.name order by max(b.updated_at) desc nulls last limit $2`,
-    [companyId, limit],
+    [id, limit],
   );
   return rows.map((r) => ({ name: String(r.name ?? "").trim(), code: r.code ? String(r.code) : null, canSignIn: true })).filter((v) => v.name);
 }
@@ -128,8 +180,8 @@ export const handle: RouteHandler = async (ctx) => {
       return ctx.json({ vendors: pr ? await mappedVendorsForPr(companyId, pr) : await vendorsWithLogin(companyId), max: MAX_REAL_VENDORS }), true;
     }
   } catch (e) {
-    // the VPN, or the database: said, never filled with a guess
-    return ctx.json({ why: `Procol's database did not answer (${(e as Error).message.slice(0, 120)}). Is the VPN on?` }, 503), true;
+    // the VPN, the database, or a company on its own site with no database named: said, never filled with a guess
+    return ctx.json({ why: flowDbWhy(e) }, 503), true;
   }
   return false;
 };

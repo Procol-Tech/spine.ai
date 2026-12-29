@@ -198,7 +198,14 @@ function plainEnvError(raw: string, company: string): string {
   if (/cannot be reached|does not resolve|no answer within|ENOTFOUND|ETIMEDOUT/i.test(w)) return "I can't reach this address. Check the address and the VPN, then try again.";
   if (/No live console session/i.test(w)) return `I could not sign in to ${company}. Someone has to sign in to it once on the Procol console; then try again.`;
   if (/OTP|sign-in rule/i.test(w)) return `I don't know how to sign in to ${company} yet.`;
-  if (/refused the token|is not set|token/i.test(w)) return "I have no working key for this site. Ask whoever set up spine.ai to add one.";
+  if (/refused the token|is not set|token/i.test(w)) {
+    // say WHICH key and WHAT is wrong with it (29 Dec: a colleague's own-site company only ever read "no working key")
+    const v = w.match(/\b([A-Z][A-Z0-9]*_[A-Z0-9_]{2,})\b/)?.[1];
+    const who = company === "the company" ? "This site" : company;
+    if (/expired|refused|401|403|not authori[sz]ed/i.test(w)) return `${who}'s saved key was refused (it has probably expired). Put a fresh one in the .env${v ? ` under ${v}` : ""} and try again.`;
+    if (/is not set/i.test(w)) return v ? `${v} is not in the .env yet. Add it there under that name and try again.` : `A setting is missing: ${cut(sentence(soften(w)), 160)}`;
+    return "I have no working key for this site. Ask whoever set up spine.ai to add one.";
+  }
   if (/not an environment|API root/i.test(w)) return "I don't know this site yet. Give its API address and the name of its saved key too.";
   if (/not a URL/i.test(w)) return "That does not look like an address. Try something like https://cpanel.ag-ri.in";
   if (/did not finish within/i.test(w)) return "The site took too long to answer. Try again.";

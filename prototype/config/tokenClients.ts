@@ -80,6 +80,15 @@ export interface TokenClient {
    */
   dataProbe?: string;
   /**
+   * The .env name holding a READ-ONLY Postgres address for this deployment's own database (29 Dec, Aanya: Reliance
+   * runs on a colleague's own set-up). "Build your own flow" reads the open PRs and the vendors from it — the UAT
+   * database (DATABASE_URL) never holds this company's records, so without it those lists cannot be read at all.
+   * Read from the process environment first, then the same files as `tokenVar`, then prototype/.env.
+   */
+  dbUrlVar?: string;
+  /** The company's id inside that database, when it is not `id` (the sentinel ids 900001… exist nowhere). */
+  dbCompanyId?: number;
+  /**
    * Credentials that live in the API suite's .env rather than in this file.
    *
    * A phone number and a fixed code are credentials, and an account whose

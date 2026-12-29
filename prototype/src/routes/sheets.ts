@@ -19,7 +19,7 @@
  */
 import { flowApiTwin, isFlowUiCase } from "../checks/flowApi.js";
 import type { RouteHandler } from "./index.js";
-import { checkFlowVendors, FLOW_SHEET } from "./flowVendors.js";
+import { checkFlowVendors, flowDbWhy, FLOW_SHEET } from "./flowVendors.js";
 import { addSheetCases, importSheetBuffer, listSheets, sheetCaseById, sheetCases, sheetPrep, sheetProfile, TYPED_SHEET, type SheetCase } from "../checks/sheetCases.js";
 import { caseFromText, suggestEdgeCases, understandCase } from "../checks/singleCase.js";
 import { blocksFor, parseCommonSteps, saveCommonSteps, splitPaste } from "../checks/commonSteps.js";
@@ -325,7 +325,7 @@ export const handle: RouteHandler = async (ctx) => {
       if (pr && sheetId === FLOW_SHEET && /^FLOW-/i.test(c.id)) c.flowPr = pr;
       if (!want.length) continue;
       if (sheetId !== FLOW_SHEET || !/^FLOW-/i.test(c.id)) return ctx.json({ why: "Real vendors can only be added to a flow made with Build your own flow." }, 400), true;
-      const checked = await checkFlowVendors(Number(b?.companyId) || 198678, pr, want).catch((e) => ({ why: `Procol's database did not answer (${(e as Error).message.slice(0, 100)}). Is the VPN on?` }));
+      const checked = await checkFlowVendors(Number(b?.companyId) || 198678, pr, want).catch((e) => ({ why: flowDbWhy(e) }));
       if ("why" in checked) return ctx.json({ why: checked.why }, 400), true;
       c.realVendors = checked.ok;
     }
