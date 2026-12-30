@@ -144,6 +144,9 @@ QA test vendors. Nothing deletes or changes real data, and Procol's database is 
 
 ## Working on it
 
+**Before changing anything, read [`docs/SPINE-PRD.md`](docs/SPINE-PRD.md)**: what the product must do, where each part
+lives, and the rules a change must not break. Claude Code loads it through the `spine-dev` skill.
+
 * Branch from `demo` (the trunk; never push to `main`), open pull requests into `demo`, keep commits small,
   and run `npm run ci:check` before pushing — CI runs the same
   checks (typecheck, catalog freshness, case-data schema, migrations, unit tests, no secrets).
